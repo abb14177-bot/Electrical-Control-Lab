@@ -1,0 +1,54 @@
+:root { color-scheme: dark; font: 16px system-ui; color: #edf3f5; background: #10202a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding-bottom: env(safe-area-inset-bottom); }
+header, main { width: min(100% - 24px, 1150px); margin: auto; }
+header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-block: 14px; }
+h1, p { margin: 0; }
+h1 { font-size: clamp(18px, 4vw, 29px); }
+p { font-size: 13px; color: #c1d4df; }
+button, select { min-height: 36px; padding: 5px 10px; border-radius: 6px; border: 1px solid #78919e; background: #253c48; color: white; font: inherit; font-size: 13px; touch-action: manipulation; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { color: #12292b; background: #92dfc6; }
+button:disabled { opacity: .5; cursor: default; }
+.section { padding: 10px; margin-bottom: 8px; background: #182d39; border: 1px solid #385465; border-radius: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.controls, .meter .row + .row { margin-top: 7px; }
+#status, #probeInfo, #result { margin-block-start: 6px; }
+#startForward, #startReverse { background: #145a45; }
+#stop { background: #942e32; }
+output { direction: ltr; background: #d6e6be; color: #18291b; border-radius: 5px; font: 700 21px ui-monospace, monospace; padding: 4px 9px; }
+#reading { flex: 1; text-align: center; }
+#floating { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); right: 10px; z-index: 3; font-size: 15px; pointer-events: none; }
+.cabinet { position: relative; margin-top: 9px; }
+#devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+.card { min-width: 0; background: #d5dfe3; color: #172e38; border: 1px solid #8c9ea6; border-radius: 6px; padding: 6px; }
+.card h2 { margin: 0; font-size: 13px; text-align: center; }
+.card[data-on=true] { box-shadow: inset 0 0 0 3px #2c8e62; }
+.card img { display: block; width: 100%; height: 95px; object-fit: contain; mix-blend-mode: multiply; }
+.pins { display: flex; justify-content: center; flex-wrap: wrap; direction: ltr; gap: 4px; }
+.pin { position: relative; z-index: 1; min-height: 30px; min-width: 31px; padding: 3px 4px; font: 700 11px system-ui; background: #263c46; }
+.pin[data-probe=red] { box-shadow: 0 0 0 2px #e83743; }
+.pin[data-probe=black] { box-shadow: 0 0 0 2px #0a1015,0 0 0 3px #fff; }
+.pin[data-probe=tester] { box-shadow: 0 0 0 2px #e6ae46; }
+.pin[data-probe=tester]::after { content: ''; position: absolute; pointer-events: none; width: 7px; height: 27px; background: linear-gradient(#d38f32 70%, #bfc9cd 70%); bottom: 70%; left: 64%; transform: rotate(30deg); border-radius: 5px; }
+#cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#cables path { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .72; }
+details { margin-top: 8px; }
+summary { cursor: pointer; }
+#wireList, #log { font-size: 13px; max-height: 220px; overflow: auto; margin: 5px 0; }
+#wireList button { min-height: 28px; margin: 2px; }
+@media (max-width: 460px) { button, select { font-size: 12px; } #devices { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.card[data-motion]:not([data-motion="STOP"]) h2::before {
+  content: '↻';
+  display: inline-block;
+  color: #166149;
+  margin-inline-end: 4px;
+  animation: motor-turn 1s linear infinite;
+}
+.card[data-motion="REV"] h2::before { content: '↺'; animation-direction: reverse; }
+@keyframes motor-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .card[data-motion]:not([data-motion="STOP"]) h2::before { animation: none; }
+}

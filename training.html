@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر الكنترول الكهربائي</title>
+<link rel="stylesheet" href="training.css?v=20">
+<script defer src="network.js?v=20"></script>
+<script defer src="starters.js?v=20"></script>
+<script defer src="training.js?v=20"></script>
+</head>
+<body>
+<header>
+  <div><h1 id="heading"></h1><p>قدرة 400 V ثلاثية الفاز · كنترول 230 V</p></div>
+  <select id="circuitChoice" aria-label="اختيار الدائرة">
+    <option value="index.html">DOL — تشغيل مباشر</option>
+    <option value="training.html?c=reverse">عكس الاتجاه</option>
+    <option value="training.html?c=star">نجمة–مثلث</option>
+  </select>
+</header>
+<main>
+  <section class="section" aria-label="التشغيل">
+    <div class="row actions">
+      <button id="power">QF1</button><button id="control">QF2</button>
+      <button id="isolate">عزل التغذية</button>
+      <button id="good">دائرة سليمة</button><button id="hiddenFault">عطل مخفي</button>
+    </div>
+    <div class="row controls">
+      <button id="startForward"></button><button id="startReverse">START REV</button>
+      <button id="stop">STOP</button><button id="trip">TEST FR1</button><button id="reset">RESET FR1</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="section meter" aria-label="أداة القياس">
+    <div class="row display">
+      <select id="meterMode" aria-label="وضع القياس">
+        <option value="V">V AC</option><option value="D">V DC</option>
+        <option value="R">Ω</option><option value="C">استمرارية</option><option value="T">مفك تيستر</option>
+      </select>
+      <button id="tester" aria-pressed="false">مفك تيستر</button>
+      <output id="reading" aria-live="polite">—</output>
+    </div>
+    <div class="row">
+      <button id="red" aria-pressed="true">المجس الأحمر</button>
+      <button id="black" aria-pressed="false">COM</button>
+      <button id="clear">مسح المجسات</button>
+    </div>
+    <p id="probeInfo"></p>
+  </section>
+  <section class="section" aria-label="اللوحة">
+    <div class="row panel-controls">
+      <label>التوصيلات
+        <select id="wiringFilter">
+          <option value="off">عرض الأجهزة</option>
+          <option value="power">أسلاك القدرة</option><option value="control">أسلاك الكنترول</option>
+        </select>
+      </label>
+      <p id="wiringNote">اختر طرفًا للقياس. تعرض القائمة أسلاك كل مجموعة.</p>
+    </div>
+    <div class="cabinet">
+      <svg id="cables" aria-hidden="true"></svg>
+      <div id="devices"></div>
+    </div>
+    <details><summary>جدول التوصيلات</summary><ol id="wireList" dir="ltr"></ol></details>
+  </section>
+  <section class="section" aria-label="تشخيص العطل">
+    <div class="row">
+      <select id="guess" aria-label="سبب العطل"><option value="">اختر سبب العطل</option></select>
+      <button id="diagnose">تحقق</button><button id="repair">إصلاح</button>
+    </div>
+    <p id="result" role="status"></p>
+    <details><summary>سجل القياسات</summary><ul id="log" dir="ltr"></ul></details>
+  </section>
+</main>
+<output id="floating" hidden></output>
+</body>
+</html>

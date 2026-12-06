@@ -414,6 +414,23 @@
         0.69
       ],
       "status": "photograph with closed terminal box; measurement points shown below the box"
+    },
+    {
+      "id": "KT",
+      "type": "star-delta timing relay",
+      "model": "RE22R1QMQ",
+      "terminals": [
+        "A1",
+        "A2",
+        "15",
+        "18",
+        "28"
+      ],
+      "photo": "https://download.se.com/files?p_Doc_Ref=PF153319&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/RE22R1QMQ/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {},
+      "status": "manufacturer reference photograph for labeled timer terminals"
     }
   ]
 }
