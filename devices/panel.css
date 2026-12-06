@@ -103,3 +103,18 @@
   padding-left: max(8px, env(safe-area-inset-left));
   padding-right: max(8px, env(safe-area-inset-right));
 }
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  color: white;
+  background:
+    linear-gradient(45deg, transparent 50%, #dbe6ed 50%) left 9px center / 5px 5px no-repeat,
+    linear-gradient(135deg, #dbe6ed 50%, transparent 50%) left 4px center / 5px 5px no-repeat,
+    #314653;
+  padding-inline-end: 21px;
+  color-scheme: dark;
+}
+.panel-nav { display: none; }
+@media (max-width: 600px) {
+  .panel-nav { display: inline-block; }
+}
