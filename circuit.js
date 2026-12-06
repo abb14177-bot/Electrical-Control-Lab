@@ -23,12 +23,13 @@ const DOL = (() => {
       ]),
       ...closed('L', 'q', s.control),
       ...closed('q', 'f', s.fault !== 'fuse'),
-      ...closed('f', 's', !s.stopHeld && s.fault !== 'stop'),
+      ...closed('f', 'permit', s.power),
+      ...closed('permit', 's', !s.stopHeld && s.fault !== 'stop'),
       ...closed('s', 'o', !s.trip && s.fault !== 'ol'),
       ...closed('o', 'a', (s.held && s.fault !== 'start') || (s.km && s.fault !== 'aux')),
       ...closed('a', 'r', s.fault !== 'coil').map(([a,b]) => [a,b,coilOhms]),
       ...closed('r', 'N', s.fault !== 'neutral'),
-      ...closed('97', '98', s.trip || s.fault === 'ol'),
+      ...closed('97', '98', Boolean(s.trip)),
       ...closed('21', '22', !s.km)
     ];
   }

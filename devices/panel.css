@@ -348,3 +348,16 @@ output.floating-reading:not([hidden]) { display: block !important; }
 }
 .detail-scroll img { display: block; width: 100%; }
 .detail-expanded .detail-scroll img { width: 200%; max-width: none; }
+
+#panel #photo .breaker-aux {
+  background: #cbd4d8;
+  border: 1px solid #71848d;
+  box-shadow: none;
+}
+#panel #photo .breaker-aux .t17 {
+  width: 37% !important;
+  height: 44% !important;
+  padding: 0;
+  font-size: clamp(7px, 1.4vw, 11px) !important;
+}
+#panel #photo .breaker-aux .t17::before { display: none; }

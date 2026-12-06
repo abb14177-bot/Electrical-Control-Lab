@@ -23,8 +23,11 @@ test('START, seal-in, STOP, trip, and independent power breaker', () => {
   assert.equal(DOL.energized(state()), false);
   assert.equal(DOL.energized(state({held:true})), true);
   assert.equal(DOL.energized(state({km:true})), true);
-  assert.equal(DOL.energized(state({km:true, power:false})), true);
-  assert.equal(DOL.snapshot(state({km:true, power:false})).running, false);
+  assert.equal(DOL.energized(state({km:true, power:false})), false);
+  assert.equal(DOL.energized(state({held:true, power:false})), false);
+  assert.equal(read('V','f','N',{power:false}), '230.0 V');
+  assert.equal(read('V','f','permit',{power:false,held:true}), '230.0 V');
+  assert.equal(DOL.snapshot(state({power:false})).running, false);
   assert.equal(DOL.snapshot(state({km:true})).running, true);
   for (const change of [{stopHeld:true},{trip:true},{control:false},{isolated:true}]) {
     assert.equal(DOL.energized(state({km:true, ...change})), false);
@@ -42,6 +45,9 @@ test('hidden control faults and dry contacts', () => {
   assert.equal(read('V','s','o',{fault:'ol',held:true}), '230.0 V');
   assert.equal(read('C','97','98',{isolated:true,trip:true}), '● BEEP');
   assert.equal(read('C','97','98',{isolated:true}), 'OL');
+  assert.equal(read('C','97','98',{isolated:true,fault:'ol'}), 'OL');
+  assert.equal(read('C','s','o',{isolated:true,fault:'ol'}), 'OL');
+  assert.equal(read('C','s','o',{isolated:true,trip:true}), 'OL');
   assert.equal(read('C','21','22',{isolated:true}), '● BEEP');
 });
 
