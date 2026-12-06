@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "coordinateSystem": "normalized image coordinates",
+  "devices": [
+    {
+      "id": "QF1",
+      "type": "three-pole breaker",
+      "terminals": [
+        "1L1",
+        "3L2",
+        "5L3",
+        "2T1",
+        "4T2",
+        "6T3"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "QF2",
+      "type": "control breaker",
+      "terminals": [
+        "1",
+        "2"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "FU1",
+      "type": "fuse holder",
+      "terminals": [
+        "1",
+        "2"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "KM1",
+      "type": "contactor",
+      "coil": "230 VAC",
+      "terminals": [
+        "1L1",
+        "3L2",
+        "5L3",
+        "2T1",
+        "4T2",
+        "6T3",
+        "A1",
+        "A2",
+        "13",
+        "14"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "FR1",
+      "type": "thermal overload",
+      "terminals": [
+        "1L1",
+        "3L2",
+        "5L3",
+        "2T1",
+        "4T2",
+        "6T3",
+        "95",
+        "96",
+        "97",
+        "98"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "SB1",
+      "type": "door stop NC",
+      "terminals": [
+        "11",
+        "12"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "SB2",
+      "type": "door start NO",
+      "terminals": [
+        "13",
+        "14"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    },
+    {
+      "id": "X1",
+      "type": "terminal block",
+      "terminals": [
+        "L1",
+        "L2",
+        "L3",
+        "N",
+        "PE",
+        "U",
+        "V",
+        "W"
+      ],
+      "photo": null,
+      "photoSource": null,
+      "license": null,
+      "hotspots": {},
+      "status": "awaiting verified photograph"
+    }
+  ]
+}
