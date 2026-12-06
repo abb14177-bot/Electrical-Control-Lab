@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "coordinateSystem": "normalized source-image coordinates, origin at top left",
   "devices": [
     {
@@ -365,34 +365,25 @@
         "L1",
         "L2",
         "L3",
+        "L",
         "N",
         "PE",
         "U",
         "V",
         "W"
       ],
-      "photo": "https://download.se.com/files?p_Doc_Ref=PB502347&p_File_Type=rendition_520_jpg",
-      "photoSource": "https://www.se.com/uk/en/product/NSYTRV22/",
+      "photo": "https://download.se.com/files?p_Doc_Ref=NSYTRV42_DA19&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/NSYTRV42/",
       "license": "Schneider Electric manufacturer media, externally hosted",
       "hotspots": {},
-      "status": "manufacturer product photograph",
-      "model": "NSYTRV22",
+      "status": "closed housing photograph with a simulated two-row terminal strip",
+      "model": "NSYTRV42",
       "crop": [
-        0.05,
-        0,
-        0.9,
-        1
-      ],
-      "terminalBlockHotspots": {
-        "incoming": [
-          0.365,
-          0.052
-        ],
-        "outgoing": [
-          0.678,
-          0.104
-        ]
-      }
+        0.1,
+        0.08,
+        0.82,
+        0.82
+      ]
     },
     {
       "id": "M1",
