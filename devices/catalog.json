@@ -59,13 +59,42 @@
         "A1",
         "A2",
         "13",
-        "14"
+        "14",
+        "21",
+        "22"
       ],
       "photo": null,
-      "photoSource": null,
+      "photoSource": "https://cdn11.bigcommerce.com/s-ezmj2hjidz/content/ImpFichasTecnicas/SCH-25421.pdf#page=10",
       "license": null,
       "hotspots": {},
-      "status": "awaiting verified photograph"
+      "status": "reference photograph identified; image rights and coordinates pending",
+      "referenceModel": "LC1D09M7",
+      "referenceCoilVoltage": 220,
+      "simulationCoilVoltage": 230,
+      "referenceCurrentAC3": 9,
+      "datasheet": "https://iportal.se.com/Contents/docs/SQD-LC1D09M7.PDF",
+      "terminalRows": [
+        [
+          "1L1",
+          "3L2",
+          "5L3"
+        ],
+        [
+          "13",
+          "21",
+          "A1"
+        ],
+        [
+          "14",
+          "22",
+          "A2"
+        ],
+        [
+          "2T1",
+          "4T2",
+          "6T3"
+        ]
+      ]
     },
     {
       "id": "FR1",
