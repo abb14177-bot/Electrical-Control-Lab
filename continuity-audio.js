@@ -5,8 +5,6 @@ const continuityAudio = (() => {
   let requested = false;
   let timer = 0;
   let testing = false;
-  let primed = false;
-  let priming = false;
   let mode = 'V';
 
   function stop() {
@@ -23,9 +21,7 @@ const continuityAudio = (() => {
   function play() {
     if (document.hidden) return;
     preparePlayback();
-    player.muted = false;
     player.play().then(() => {
-      primed = true;
       if (testing) {
         clearTimeout(timer);
         timer = setTimeout(() => {
@@ -48,19 +44,24 @@ const continuityAudio = (() => {
     });
   }
 
-  // Prepare the same audio element on the first probe tap, with no audible output.
-  // The tap that completes the measurement can then unmute or start it immediately.
-  document.addEventListener('click', event => {
-    if (mode !== 'C' || primed || priming || requested || !event.isTrusted ||
-        !event.target.closest('[data-terminal], [data-node]')) return;
-    preparePlayback();
-    priming = true;
-    player.muted = true;
-    player.play().then(() => {
-      primed = true;
-      if (!requested && !testing) stop();
-    }).catch(() => {}).finally(() => { priming = false; });
-  }, true);
+  function bindTerminal(button, select) {
+    let start = null;
+    button.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 ? event.changedTouches[0] : null;
+    }, {passive:true});
+    button.addEventListener('touchcancel', () => { start = null; });
+    button.addEventListener('touchend', event => {
+      const origin = start;
+      start = null;
+      if (mode !== 'C' || !origin || event.touches.length || !event.cancelable) return;
+      const end = [...event.changedTouches].find(touch => touch.identifier === origin.identifier);
+      if (!end || Math.hypot(end.clientX-origin.clientX, end.clientY-origin.clientY) > 12) return;
+      // Complete the measurement in the trusted touch event that authorizes media.
+      event.preventDefault();
+      select();
+    }, {passive:false});
+    button.addEventListener('click', select);
+  }
 
   document.addEventListener('click', event => {
     if (event.target.closest('[data-test-sound]')) {
@@ -77,6 +78,7 @@ const continuityAudio = (() => {
   window.addEventListener('pagehide', stop);
 
   return {
+    bindTerminal,
     update(nextMode, reading) {
       if (mode !== nextMode) {
         mode = nextMode;
@@ -94,7 +96,7 @@ const continuityAudio = (() => {
         if (started || player.paused) play();
       } else {
         requested = false;
-        if (!testing && !(priming && mode === 'C' && reading === '—')) stop();
+        if (!testing) stop();
       }
     }
   };

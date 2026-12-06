@@ -31,7 +31,7 @@ for(const d of lab.devices){
     button.textContent=pin;
     button.setAttribute('aria-label',name);
     button.dataset.node=name;
-    button.onclick=()=>probe(name);
+    continuityAudio.bindTerminal(button,()=>probe(name));
     terminals.set(name,button);
     buttons.append(button);
   }
