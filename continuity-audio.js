@@ -1,53 +1,79 @@
-/* One tone for the current continuity reading, shared by every circuit. */
 const continuityAudio = (() => {
-  let context, tone, requested = false;
+  const player = new Audio(new URL('audio/continuity.wav', document.currentScript.src).href);
+  player.preload = 'auto';
+  player.loop = true;
+  player.setAttribute('playsinline','');
+  let requested = false;
+  let timer = 0;
+  let testing = false;
+  let pending = false;
+  let mode = 'V';
 
   function stop() {
-    if (!tone) return;
-    tone.oscillator.stop();
-    tone.oscillator.disconnect();
-    tone.gain.disconnect();
-    tone = null;
+    player.pause();
+    player.currentTime = 0;
   }
 
-  function sync() {
-    if (!requested || document.hidden) {
+  function play() {
+    if (pending || !player.paused || document.hidden) return;
+    // Where available, request the media playback category on iOS.
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch {}
+    pending = true;
+    player.play().then(() => {
+      pending = false;
+      if (testing) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          testing = false;
+          if (!requested) stop();
+        }, 450);
+      } else if (!requested || document.hidden) {
+        stop();
+      }
+      const status = document.querySelector('[data-sound-status]');
+      if (status) status.textContent = '';
+    }).catch(error => {
+      pending = false;
+      testing = false;
+      const status = document.querySelector('[data-sound-status]');
+      if (status && error.name !== 'AbortError' && mode === 'C') {
+        status.textContent = error.name === 'NotAllowedError'
+          ? 'اضغط اختبار الصوت لتشغيله.'
+          : 'تعذّر تشغيل الصوت. أعد تحميل الصفحة.';
+      }
+    });
+  }
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-test-sound]')) {
+      testing = true;
       stop();
-      return;
+      play();
+    } else if (requested) {
+      play();
     }
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
-    context ||= new Audio();
-
-    if (context.state !== 'running') {
-      context.resume().then(() => {
-        if (context.state === 'running' && requested && !document.hidden) sync();
-      }).catch(() => {});
-      return;
-    }
-    if (tone) return;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = 'sine';
-    oscillator.frequency.value = 2200;
-    gain.gain.value = 0.055;
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start();
-    tone = {oscillator,gain};
-  }
-
-  // Safari can require a trusted tap to resume audio after an interruption.
-  document.addEventListener('click', () => {
-    if (requested && context?.state !== 'running') sync();
-  }, true);
-  document.addEventListener('visibilitychange', sync);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
   window.addEventListener('pagehide', stop);
 
   return {
-    update(mode, reading) {
+    update(nextMode, reading) {
+      if (mode !== nextMode) {
+        mode = nextMode;
+        document.querySelector('[data-test-sound]').hidden = mode !== 'C';
+        document.querySelector('[data-sound-status]').textContent = '';
+        if (mode !== 'C') {
+          testing = false;
+          clearTimeout(timer);
+        }
+      }
       requested = mode === 'C' && reading === '● BEEP';
-      sync();
+      if (requested) play();
+      else if (!testing) stop();
     }
   };
 })();
