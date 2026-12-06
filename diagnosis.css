@@ -1,0 +1,13 @@
+.diagnosis-steps {
+  margin-block-start: .75rem;
+  padding: .8rem;
+  border: 1px solid #527384;
+  border-inline-start: 4px solid #74c6a8;
+  border-radius: .5rem;
+  background: #182c36;
+  color: #e7f1f5;
+}
+.diagnosis-steps h3 { margin: 0; font-size: 1rem; }
+.diagnosis-steps li { margin-block: .35em; }
+.diagnosis-steps ol, .diagnosis-steps ul { padding-inline-start: 1.4em; }
+.diagnosis-steps ul { overflow-wrap: anywhere; font-size: .85rem; }

@@ -2,6 +2,7 @@ const byId=id=>document.getElementById(id);
 const kind=new URLSearchParams(location.search).get('c')==='star'?'star':'reverse';
 const reversing=kind==='reverse';
 const lab=Starters.design(kind);
+const diagnostic=Diagnosis.attach(kind,{container:byId('diagnosisSteps'),log:byId('log')});
 const terminals=new Map();
 const cards=new Map();
 let session, reading, startTime=null, timerHandle=0, solved=false;
@@ -83,7 +84,8 @@ function update(){
   showReading(false);
 }
 
-function fresh(fault='none'){
+function fresh(fault='none', keepDiagnosis=false){
+  if(!keepDiagnosis)diagnostic.clear();
   clearTimeout(timerHandle);
   session={power:true, control:true, isolated:false, fault, trip:false, held:null, on:{}};
   startTime=null; solved=false; probes=[]; activeProbe=0;
@@ -123,10 +125,23 @@ byId('diagnose').onclick=()=>{
   if(!byId('guess').value)return;
   solved=byId('guess').value===session.fault;
   byId('result').textContent=solved?'تشخيص صحيح: '+lab.faults[session.fault]:'التشخيص غير صحيح، تابع القياس';
+  if(solved)diagnostic.show(session.fault);
+};
+byId('revealDiagnosis').onclick=()=>{
+  if(session.fault==='none'){
+    byId('result').textContent='اختر عطلًا مخفيًا أولًا لعرض خطوات تشخيصه.';
+    return;
+  }
+  solved=true;
+  byId('result').textContent='عرض الحل التدريبي';
+  diagnostic.show(session.fault);
 };
 byId('repair').onclick=()=>{
-  if(!solved){byId('result').textContent='شخّص العطل أولًا';return;}
-  fresh();byId('result').textContent='تم الإصلاح، اختبر التشغيل';
+  if(!solved){byId('result').textContent='شخّص العطل أولًا أو اعرض الحل';return;}
+  const repairedFault=session.fault;
+  fresh('none',true);
+  byId('result').textContent='تم الإصلاح، اختبر التشغيل';
+  diagnostic.show(repairedFault,true);
 };
 
 function setMode(next){

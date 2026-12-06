@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مختبر الكنترول الكهربائي</title>
-<link rel="stylesheet" href="training.css?v=20">
+<link rel="stylesheet" href="training.css?v=20"><link rel="stylesheet" href="diagnosis.css?v=20.1">
 <script defer src="network.js?v=20"></script>
 <script defer src="starters.js?v=20"></script>
 <script defer src="continuity-audio.js?v=20.0.4"></script>
-<script defer src="training.js?v=20.0.4"></script>
+<script defer src="diagnosis.js?v=20.1"></script>
+<script defer src="training.js?v=20.1"></script>
 </head>
 <body>
 <header>
@@ -68,9 +69,10 @@
   <section class="section" aria-label="تشخيص العطل">
     <div class="row">
       <select id="guess" aria-label="سبب العطل"><option value="">اختر سبب العطل</option></select>
-      <button id="diagnose">تحقق</button><button id="repair">إصلاح</button>
+      <button id="diagnose">تحقق</button><button id="repair">إصلاح</button><button id="revealDiagnosis" type="button">كيف أشخّص العطل؟</button>
     </div>
     <p id="result" role="status"></p>
+    <section id="diagnosisSteps" class="diagnosis-steps" hidden aria-label="شرح التشخيص"></section>
     <details><summary>سجل القياسات</summary><ul id="log" dir="ltr"></ul></details>
   </section>
 </main>
