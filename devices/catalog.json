@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "coordinateSystem": "normalized image coordinates",
+  "version": 2,
+  "coordinateSystem": "normalized source-image coordinates, origin at top left",
   "devices": [
     {
       "id": "QF1",
@@ -13,11 +13,43 @@
         "4T2",
         "6T3"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
-      "hotspots": {},
-      "status": "awaiting verified photograph"
+      "photo": "https://download.se.com/files?p_Doc_Ref=A9F89310_Image&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/A9F89310/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "1L1": [
+          0.355,
+          0.219
+        ],
+        "3L2": [
+          0.518,
+          0.216
+        ],
+        "5L3": [
+          0.677,
+          0.213
+        ],
+        "2T1": [
+          0.354,
+          0.876
+        ],
+        "4T2": [
+          0.516,
+          0.868
+        ],
+        "6T3": [
+          0.677,
+          0.856
+        ]
+      },
+      "status": "manufacturer product photograph",
+      "model": "A9F89310",
+      "crop": [
+        0.15,
+        0,
+        0.7,
+        0.94
+      ]
     },
     {
       "id": "QF2",
@@ -26,11 +58,27 @@
         "1",
         "2"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
-      "hotspots": {},
-      "status": "awaiting verified photograph"
+      "photo": "https://download.se.com/files?p_Doc_Ref=A9F54102_Image&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/A9F54102/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "1": [
+          0.524,
+          0.186
+        ],
+        "2": [
+          0.528,
+          0.862
+        ]
+      },
+      "status": "manufacturer product photograph",
+      "model": "A9F54102",
+      "crop": [
+        0.3,
+        0.02,
+        0.4,
+        0.92
+      ]
     },
     {
       "id": "FU1",
@@ -39,11 +87,27 @@
         "1",
         "2"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
-      "hotspots": {},
-      "status": "awaiting verified photograph"
+      "photo": "https://download.se.com/files?p_Doc_Ref=DF101_Image&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/ww/en/product/DF101/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "1": [
+          0.547,
+          0.196
+        ],
+        "2": [
+          0.541,
+          0.879
+        ]
+      },
+      "status": "manufacturer product photograph",
+      "model": "DF101",
+      "crop": [
+        0.27,
+        0,
+        0.44,
+        1
+      ]
     },
     {
       "id": "KM1",
@@ -63,11 +127,60 @@
         "21",
         "22"
       ],
-      "photo": null,
-      "photoSource": "https://cdn11.bigcommerce.com/s-ezmj2hjidz/content/ImpFichasTecnicas/SCH-25421.pdf#page=10",
-      "license": null,
-      "hotspots": {},
-      "status": "reference photograph identified; image rights and coordinates pending",
+      "photo": "https://download.se.com/files?p_Doc_Ref=LC1D09_FRONT&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/ww/en/product/LC1D09P7/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "1L1": [
+          0.344,
+          0.213
+        ],
+        "3L2": [
+          0.498,
+          0.215
+        ],
+        "5L3": [
+          0.655,
+          0.214
+        ],
+        "2T1": [
+          0.344,
+          0.892
+        ],
+        "4T2": [
+          0.499,
+          0.892
+        ],
+        "6T3": [
+          0.657,
+          0.892
+        ],
+        "A1": [
+          0.683,
+          0.366
+        ],
+        "A2": [
+          0.68,
+          0.795
+        ],
+        "13": [
+          0.44,
+          0.37
+        ],
+        "14": [
+          0.44,
+          0.797
+        ],
+        "21": [
+          0.562,
+          0.369
+        ],
+        "22": [
+          0.56,
+          0.798
+        ]
+      },
+      "status": "manufacturer product photograph",
       "referenceModel": "LC1D09M7",
       "referenceCoilVoltage": 220,
       "simulationCoilVoltage": 230,
@@ -94,6 +207,13 @@
           "4T2",
           "6T3"
         ]
+      ],
+      "model": "LC1D09P7",
+      "crop": [
+        0.23,
+        0.04,
+        0.55,
+        0.92
       ]
     },
     {
@@ -111,11 +231,64 @@
         "97",
         "98"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
-      "hotspots": {},
-      "status": "awaiting verified photograph"
+      "photo": "https://download.se.com/files?p_Doc_Ref=LRD08_IoP-Default&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/LRD08/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "1L1": [
+          0.257,
+          0.115
+        ],
+        "3L2": [
+          0.454,
+          0.115
+        ],
+        "5L3": [
+          0.644,
+          0.115
+        ],
+        "2T1": [
+          0.333,
+          0.829
+        ],
+        "4T2": [
+          0.524,
+          0.82
+        ],
+        "6T3": [
+          0.729,
+          0.808
+        ],
+        "95": [
+          0.661,
+          0.623
+        ],
+        "96": [
+          0.803,
+          0.601
+        ],
+        "97": [
+          0.335,
+          0.699
+        ],
+        "98": [
+          0.501,
+          0.67
+        ]
+      },
+      "status": "manufacturer product photograph",
+      "model": "LRD08",
+      "crop": [
+        0.06,
+        0,
+        0.89,
+        0.98
+      ],
+      "terminalAccess": {
+        "1L1": "plug-in pin",
+        "3L2": "plug-in pin",
+        "5L3": "plug-in pin"
+      }
     },
     {
       "id": "SB1",
@@ -124,11 +297,32 @@
         "11",
         "12"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
-      "hotspots": {},
-      "status": "awaiting verified photograph"
+      "photo": "https://download.se.com/files?p_Doc_Ref=XB5AA42_Rear&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/XB5AA42/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "11": [
+          0.707,
+          0.433
+        ],
+        "12": [
+          0.707,
+          0.819
+        ]
+      },
+      "status": "manufacturer product photograph",
+      "model": "XB5AA42",
+      "crop": [
+        0.19,
+        0.03,
+        0.65,
+        0.89
+      ],
+      "aliases": {
+        "11": "1",
+        "12": "2"
+      },
+      "frontPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA42_Front&p_File_Type=rendition_520_jpg"
     },
     {
       "id": "SB2",
@@ -137,11 +331,32 @@
         "13",
         "14"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
-      "hotspots": {},
-      "status": "awaiting verified photograph"
+      "photo": "https://download.se.com/files?p_Doc_Ref=XB5AA31_Rear&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/XB5AA31/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "hotspots": {
+        "13": [
+          0.3,
+          0.432
+        ],
+        "14": [
+          0.3,
+          0.819
+        ]
+      },
+      "status": "manufacturer product photograph",
+      "model": "XB5AA31",
+      "crop": [
+        0.19,
+        0.03,
+        0.65,
+        0.89
+      ],
+      "aliases": {
+        "13": "3",
+        "14": "4"
+      },
+      "frontPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA31_Front&p_File_Type=rendition_520_jpg"
     },
     {
       "id": "X1",
@@ -156,11 +371,50 @@
         "V",
         "W"
       ],
-      "photo": null,
-      "photoSource": null,
-      "license": null,
+      "photo": "https://download.se.com/files?p_Doc_Ref=PB502347&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/NSYTRV22/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
       "hotspots": {},
-      "status": "awaiting verified photograph"
+      "status": "manufacturer product photograph",
+      "model": "NSYTRV22",
+      "crop": [
+        0.05,
+        0,
+        0.9,
+        1
+      ],
+      "terminalBlockHotspots": {
+        "incoming": [
+          0.365,
+          0.052
+        ],
+        "outgoing": [
+          0.678,
+          0.104
+        ]
+      }
+    },
+    {
+      "id": "M1",
+      "type": "three-phase induction motor",
+      "terminals": [
+        "U",
+        "V",
+        "W",
+        "PE"
+      ],
+      "photo": "motor.jpg",
+      "photoSource": "https://commons.wikimedia.org/wiki/File:Three_Phase_Induction_Motor.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "KishanMalaviyaatCHETAK_ELECTRICALS",
+      "hotspots": {},
+      "crop": [
+        0.11,
+        0.24,
+        0.79,
+        0.69
+      ],
+      "status": "photograph with closed terminal box; measurement points shown below the box"
     }
   ]
 }
