@@ -156,6 +156,7 @@ function showReading(save){
   byId('black').setAttribute('aria-pressed',String(activeProbe===1));
   if(probes[0]&&(mode==='T'||probes[1]))result=reading.read(mode,probes[0],probes[1]);
   meterOutput.textContent=result;
+  continuityAudio.update(mode,result);
   byId('probeInfo').textContent=mode==='T'?(probes[0]||'المس طرفًا بالتيستر'):
     ('V: '+(probes[0]||'—')+' / COM: '+(probes[1]||'—'));
   if(save&&result!=='—'){
