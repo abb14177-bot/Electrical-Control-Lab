@@ -1,28 +1,31 @@
 const continuityAudio = (() => {
-  const player = new Audio(new URL('audio/continuity.wav', document.currentScript.src).href);
+  const player = new Audio(new URL('audio/continuity.mp3?v=20.0.3', document.currentScript.src).href);
   player.preload = 'auto';
-  player.loop = true;
   player.setAttribute('playsinline','');
   let requested = false;
   let timer = 0;
   let testing = false;
-  let pending = false;
+  let primed = false;
+  let priming = false;
   let mode = 'V';
 
   function stop() {
-    player.pause();
-    player.currentTime = 0;
+    if (!player.paused) player.pause();
   }
 
-  function play() {
-    if (pending || !player.paused || document.hidden) return;
+  function preparePlayback() {
     // Where available, request the media playback category on iOS.
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
     } catch {}
-    pending = true;
+  }
+
+  function play() {
+    if (document.hidden) return;
+    preparePlayback();
+    player.muted = false;
     player.play().then(() => {
-      pending = false;
+      primed = true;
       if (testing) {
         clearTimeout(timer);
         timer = setTimeout(() => {
@@ -35,7 +38,6 @@ const continuityAudio = (() => {
       const status = document.querySelector('[data-sound-status]');
       if (status) status.textContent = '';
     }).catch(error => {
-      pending = false;
       testing = false;
       const status = document.querySelector('[data-sound-status]');
       if (status && error.name !== 'AbortError' && mode === 'C') {
@@ -46,15 +48,29 @@ const continuityAudio = (() => {
     });
   }
 
+  // Prepare the same audio element on the first probe tap, with no audible output.
+  // The tap that completes the measurement can then unmute or start it immediately.
+  document.addEventListener('click', event => {
+    if (mode !== 'C' || primed || priming || requested || !event.isTrusted ||
+        !event.target.closest('[data-terminal], [data-node]')) return;
+    preparePlayback();
+    priming = true;
+    player.muted = true;
+    player.play().then(() => {
+      primed = true;
+      if (!requested && !testing) stop();
+    }).catch(() => {}).finally(() => { priming = false; });
+  }, true);
+
   document.addEventListener('click', event => {
     if (event.target.closest('[data-test-sound]')) {
       testing = true;
-      stop();
       play();
-    } else if (requested) {
+    } else if (requested && player.paused) {
       play();
     }
   });
+  player.addEventListener('ended', () => { if (requested) play(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
@@ -71,9 +87,15 @@ const continuityAudio = (() => {
           clearTimeout(timer);
         }
       }
-      requested = mode === 'C' && reading === '● BEEP';
-      if (requested) play();
-      else if (!testing) stop();
+      const next = mode === 'C' && reading === '● BEEP';
+      if (next) {
+        const started = !requested;
+        requested = true;
+        if (started || player.paused) play();
+      } else {
+        requested = false;
+        if (!testing && !(priming && mode === 'C' && reading === '—')) stop();
+      }
     }
   };
 })();
