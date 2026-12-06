@@ -49,7 +49,8 @@
         0,
         0.7,
         0.94
-      ]
+      ],
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=A9F89310_Image&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "QF2",
@@ -78,7 +79,8 @@
         0.02,
         0.4,
         0.92
-      ]
+      ],
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=A9F54102_Image&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "FU1",
@@ -107,7 +109,8 @@
         0,
         0.44,
         1
-      ]
+      ],
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=DF101_Image&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "KM1",
@@ -214,7 +217,8 @@
         0.04,
         0.55,
         0.92
-      ]
+      ],
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=LC1D09_FRONT&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "FR1",
@@ -288,7 +292,8 @@
         "1L1": "plug-in pin",
         "3L2": "plug-in pin",
         "5L3": "plug-in pin"
-      }
+      },
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=LRD08_IoP-Default&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "SB1",
@@ -322,7 +327,8 @@
         "11": "1",
         "12": "2"
       },
-      "frontPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA42_Front&p_File_Type=rendition_520_jpg"
+      "frontPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA42_Front&p_File_Type=rendition_520_jpg",
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA42_Rear&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "SB2",
@@ -356,7 +362,8 @@
         "13": "3",
         "14": "4"
       },
-      "frontPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA31_Front&p_File_Type=rendition_520_jpg"
+      "frontPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA31_Front&p_File_Type=rendition_520_jpg",
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=XB5AA31_Rear&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "X1",
@@ -383,7 +390,8 @@
         0.08,
         0.82,
         0.82
-      ]
+      ],
+      "detailPhoto": "https://download.se.com/files?p_Doc_Ref=NSYTRV42_DA19&p_File_Type=rendition_1500_jpg"
     },
     {
       "id": "M1",

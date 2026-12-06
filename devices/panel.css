@@ -32,10 +32,6 @@
   border-color: #b0f3de;
   box-shadow: 0 0 0 1px #123328;
 }
-.terminal-guide #photo .photographic .t17:not(.red):not(.black) {
-  color: white;
-  background: #11202be8;
-}
 #photo #doorToggle17 { z-index: 7; min-height: 36px; }
 #photo.closed17 #door17 { transition: left 180ms ease, width 180ms ease; }
 #photo .closed-face { display: none; }
@@ -163,10 +159,6 @@ select {
 #panel #photo .part17.photographic:not(.device-M1) .t17:focus-visible {
   outline: 2px solid #ffbf47;
 }
-body.terminal-guide #panel #photo .part17.photographic:not(.device-M1) .t17 {
-  color: white;
-  text-shadow: 0 1px 2px #000, 0 0 3px #000;
-}
 #panel #photo :is(.device-KM1,.device-FR1).photographic,
 #panel #photo :is(.device-KM1,.device-FR1).photographic strong {
   background: transparent;
@@ -269,7 +261,7 @@ output.floating-reading:not([hidden]) { display: block !important; }
   background: #d6dcdf;
 }
 #panel #photo .terminal-strip .photo-frame {
-  inset: 22% 1% 14% 11%;
+  inset: 19% 1% 24% 11%;
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
 }
@@ -306,30 +298,8 @@ output.floating-reading:not([hidden]) { display: block !important; }
   pointer-events: none;
 }
 .strip-in { top: 22%; }
-.strip-out { top: 71%; }
+.strip-out { top: 57%; }
 
-body.terminal-guide #panel #photo .part17.photographic:not(.device-M1) .t17 {
-  color: transparent;
-  text-shadow: none;
-}
-body.terminal-guide #panel #photo .part17.photographic:not(.device-M1) .t17::after {
-  content: attr(data-display);
-  position: absolute;
-  left: 50%;
-  bottom: calc(50% + 3px);
-  transform: translateX(-50%);
-  padding: 0 1px;
-  color: #111c22;
-  background: #eef3f4eb;
-  border-radius: 2px;
-  font: 700 clamp(7px, 1.4vw, 12px)/1.15 system-ui;
-  pointer-events: none;
-  white-space: nowrap;
-}
-body.terminal-guide #panel #photo .terminal-strip .t17[data-port="outgoing"]::after {
-  bottom: auto;
-  top: calc(50% + 3px);
-}
 #photo .cable {
   fill: none;
   stroke-width: 3.6;
@@ -337,3 +307,44 @@ body.terminal-guide #panel #photo .terminal-strip .t17[data-port="outgoing"]::af
   stroke-linejoin: round;
 }
 #photo .cable[data-group="control"] { stroke-width: 3.1; }
+
+
+/* The strip identifier is a separate marker rail below the photographs. */
+.strip-legend {
+  position: absolute;
+  inset: auto 1% 1px 11%;
+  display: grid;
+  grid-template-columns: repeat(9,minmax(0,1fr));
+  color: #142831;
+  background: #d4dde0;
+  font: 700 clamp(7px, 1.25vw, 11px) system-ui;
+  pointer-events: none;
+  z-index: 5;
+}
+#deviceDetail {
+  width: min(94vw, 680px);
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid #647986;
+  border-radius: 10px;
+  color: #edf3f7;
+  background: #182a34;
+}
+#deviceDetail::backdrop { background: #09131ad9; }
+.detail-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+}
+.detail-tools strong { flex: 1; direction: ltr; text-align: end; }
+.detail-tools button { padding: 7px; font-size: 13px; }
+.detail-scroll {
+  background: #fff;
+  direction: ltr;
+  overflow: auto;
+  max-height: 72vh;
+  max-height: 72dvh;
+}
+.detail-scroll img { display: block; width: 100%; }
+.detail-expanded .detail-scroll img { width: 200%; max-width: none; }
