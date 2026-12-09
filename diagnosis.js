@@ -113,8 +113,8 @@ const Diagnosis = (() => {
     star: {hold:'أصلح تلامس KM ‏13–14 وتحقّق من بقاء KM ملتقطًا خلال الانتقال.',phase:'أعد توصيل L2 بين QF1 وKM ثم تحقّق من الجهد في مرحلتي النجمة والمثلث.',pole:'أصلح القطب الأوسط في KD ثم تحقّق من وجود 400 V على كل ملف في وضع المثلث.',interlock:'أصلح KY ‏21–22 وتحقّق أن المثلث يلتقط بعد فصل النجمة.'}
   };
 
-  function attach(kind, {container, log}) {
-    const guides = {dol,reverse,star}[kind];
+  function attach(kind, {container, log, custom}) {
+    const guides = custom||{dol,reverse,star}[kind];
     const title = document.createElement('h3');
     const steps = document.createElement('ol');
     const readings = document.createElement('ul');
@@ -141,7 +141,7 @@ const Diagnosis = (() => {
           return li;
         }));
         const key = fault === 'overloadContact' ? 'ol' : fault;
-        remedy.textContent = 'الإصلاح والتحقق: '+(perCircuit[kind][key] || repairs[key]);
+        remedy.textContent = 'الإصلاح والتحقق: '+((custom?'بعد الإصلاح كرر القياس نفسه وتحقق من استجابة المدخل أو الخرج.':perCircuit[kind][key] || repairs[key]));
         readings.replaceChildren(...entries.map(text => {
           const li = document.createElement('li');
           li.textContent = text;

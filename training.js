@@ -1,21 +1,72 @@
 const byId=id=>document.getElementById(id);
-const kind=new URLSearchParams(location.search).get('c')==='star'?'star':'reverse';
+const choice=new URLSearchParams(location.search).get('c');
+const controlLab=Controls.design(choice);
+const kind=controlLab?choice:choice==='star'?'star':'reverse';
 const reversing=kind==='reverse';
-const lab=Starters.design(kind);
-const diagnostic=Diagnosis.attach(kind,{container:byId('diagnosisSteps'),log:byId('log')});
+const lab=controlLab||Starters.design(kind);
+const diagnostic=Diagnosis.attach(kind,{
+  container:byId('diagnosisSteps'),log:byId('log'),custom:controlLab?.guides
+});
 const terminals=new Map();
 const cards=new Map();
 let session, reading, startTime=null, timerHandle=0, solved=false;
-let mode='V', probes=[], activeProbe=0, selectedWire=null;
+let mode=controlLab?'D':'V', probes=[], activeProbe=0, selectedWire=null;
 const meterOutput=byId('reading');
 const scrollReadout=byId('floating');
 
-byId('heading').textContent=reversing?'عكس اتجاه المحرك':'بدء نجمة–مثلث';
+byId('heading').textContent=controlLab?lab.title:reversing?'عكس اتجاه المحرك':'بدء نجمة–مثلث';
 byId('circuitChoice').value='training.html?c='+kind;
 byId('circuitChoice').onchange=e=>{location.href=e.target.value};
 byId('startForward').textContent=reversing?'START FWD':'START';
 byId('startReverse').hidden=!reversing;
-if(!reversing)byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
+if(kind==='star')byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
+
+Schematic.draw(byId('schematic'),lab.wires,kind);
+if(controlLab){
+  byId('supplyDescription').textContent='دائرة تحكم وإشارات · 24 V DC';
+  byId('wiringNote').textContent=lab.note;
+  for(const id of ['power','control','startForward','startReverse','stop','trip','reset','tester']){
+    byId(id).hidden=true;
+  }
+  byId('meterMode').querySelector('[value=T]').disabled=true;
+  byId('meterMode').value='D';
+  const controls=byId('extraControls');
+  controls.hidden=false;
+  if(kind==='loop'){
+    const label=document.createElement('label');
+    const slider=document.createElement('input');
+    const value=document.createElement('span');
+    slider.type='range';
+    slider.min=0;
+    slider.max=100;
+    slider.value=50;
+    slider.oninput=()=>{
+      session.percent=Number(slider.value);
+      value.textContent=slider.value+'%';
+      update();
+    };
+    label.append('قيمة العملية ',slider,value);
+    value.textContent='50%';
+    controls.append(label);
+  } else {
+    for(const [key,label,active] of lab.actions){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=label;
+      button.onclick=()=>{
+        if(kind==='sensor'){
+          session.target=!session.target;
+          button.textContent=session.target?active:label;
+        } else {
+          session.level=key;
+        }
+        update();
+      };
+      button.dataset.action=key;
+      controls.append(button);
+    }
+  }
+}
 
 for(const d of lab.devices){
   const card=document.createElement('article');
@@ -23,6 +74,13 @@ for(const d of lab.devices){
   const title=document.createElement('h2');
   title.textContent=d.id+' · '+d.label;
   card.append(title);
+  if(controlLab){
+    const marker=document.createElement('div');
+    marker.className='training-symbol';
+    marker.textContent=d.id==='PS'?'⎓':d.id==='H1'?'⊗':d.id;
+    marker.setAttribute('aria-hidden','true');
+    card.append(marker);
+  }
   const buttons=document.createElement('div');
   buttons.className='pins';
   for(const pin of d.pins){
@@ -67,6 +125,16 @@ function update(){
     timerHandle=setTimeout(update,Math.max(5,next-(performance.now()-startTime)+1));
   }
   reading=lab.inspect(session);
+  if(controlLab){
+    byId('status').textContent=session.isolated?'التغذية معزولة':reading.status;
+    byId('isolate').textContent=session.isolated?'إعادة التغذية':'عزل التغذية';
+    const indicator=kind==='sensor'?'PLC':kind==='level'?'H1':null;
+    if(indicator) cards.get(indicator).dataset.on=String(reading.on);
+    document.querySelectorAll('[data-action]').forEach(button=>button.setAttribute(
+      'aria-pressed',String(kind==='sensor'?session.target:session.level===button.dataset.action)));
+    showReading(false);
+    return;
+  }
   const contactors={KF:'forward',KR:'reverse',KM:'main',KY:'star',KD:'delta',KT:'timer'};
   for(const [id,key] of Object.entries(contactors)){
     if(cards.has(id))cards.get(id).dataset.on=String(Boolean(session.on[key]));
@@ -87,7 +155,12 @@ function update(){
 function fresh(fault='none', keepDiagnosis=false){
   if(!keepDiagnosis)diagnostic.clear();
   clearTimeout(timerHandle);
-  session={power:true, control:true, isolated:false, fault, trip:false, held:null, on:{}};
+  session={power:true, control:true, isolated:false, fault, trip:false, held:null, on:{}, target:false, level:'middle', filling:false, percent:50};
+  if(kind==='loop'){
+    const slider=byId('extraControls').querySelector('input');
+    slider.value=50;slider.nextElementSibling.textContent='50%';
+  }
+  if(kind==='sensor')byId('extraControls').querySelector('button').textContent=lab.actions[0][1];
   startTime=null; solved=false; probes=[]; activeProbe=0;
   byId('guess').value='';
   byId('log').replaceChildren();

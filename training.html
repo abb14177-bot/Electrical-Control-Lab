@@ -4,20 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مختبر الكنترول الكهربائي</title>
-<link rel="stylesheet" href="training.css?v=20"><link rel="stylesheet" href="diagnosis.css?v=20.1">
+<link rel="stylesheet" href="training.css?v=20"><link rel="stylesheet" href="schematic.css?v=20.2"><link rel="stylesheet" href="diagnosis.css?v=20.1">
 <script defer src="network.js?v=20"></script>
 <script defer src="starters.js?v=20"></script>
 <script defer src="continuity-audio.js?v=20.0.4"></script>
-<script defer src="diagnosis.js?v=20.1"></script>
-<script defer src="training.js?v=20.1"></script>
+<script defer src="diagnosis.js?v=20.2"></script>
+<script defer src="controls.js?v=20.2"></script>
+<script defer src="schematic.js?v=20.2"></script>
+<script defer src="training.js?v=20.2"></script>
 </head>
 <body>
 <header>
-  <div><h1 id="heading"></h1><p>قدرة 400 V ثلاثية الفاز · كنترول 230 V</p></div>
+  <div><h1 id="heading"></h1><p id="supplyDescription">قدرة 400 V ثلاثية الفاز · كنترول 230 V</p></div>
   <select id="circuitChoice" aria-label="اختيار الدائرة">
     <option value="index.html">DOL — تشغيل مباشر</option>
     <option value="training.html?c=reverse">عكس الاتجاه</option>
     <option value="training.html?c=star">نجمة–مثلث</option>
+    <option value="training.html?c=sensor">حساس PNP ومدخل PLC</option>
+    <option value="training.html?c=level">خزان بعوامتين</option>
+    <option value="training.html?c=loop">حلقة 4–20 mA</option>
   </select>
 </header>
 <main>
@@ -31,6 +36,7 @@
       <button id="startForward"></button><button id="startReverse">START REV</button>
       <button id="stop">STOP</button><button id="trip">TEST FR1</button><button id="reset">RESET FR1</button>
     </div>
+    <div id="extraControls" class="row" hidden></div>
     <p id="status" role="status"></p>
   </section>
   <section class="section meter" aria-label="أداة القياس">
@@ -60,10 +66,11 @@
       </label>
       <p id="wiringNote">اختر طرفًا للقياس. تعرض القائمة أسلاك كل مجموعة.</p>
     </div>
-    <div class="cabinet">
+    <details id="schematic" class="schematic"><summary>المخطط</summary></details><div class="cabinet">
       <svg id="cables" aria-hidden="true"></svg>
       <div id="devices"></div>
     </div>
+
     <details><summary>جدول التوصيلات</summary><ol id="wireList" dir="ltr"></ol></details>
   </section>
   <section class="section" aria-label="تشخيص العطل">
