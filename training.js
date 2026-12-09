@@ -21,7 +21,7 @@ byId('startForward').textContent=reversing?'START FWD':'START';
 byId('startReverse').hidden=!reversing;
 if(kind==='star')byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
 
-Schematic.draw(byId('schematic'),lab.wires,kind);
+Schematic.draw(byId('schematic'),kind);
 if(controlLab){
   byId('supplyDescription').textContent='دائرة تحكم وإشارات · 24 V DC';
   byId('wiringNote').textContent=lab.note;

@@ -8,18 +8,13 @@
 }
 .schematic summary { font-weight: 700; cursor: pointer; }
 .schematic select { margin-top: 8px; }
-.schematic-viewport { margin-top: 8px; overflow: auto; max-height: 55vh; background: #f5faf9; border-radius: 6px; }
-.schematic-viewport svg { display: block; width: 100%; min-width: 555px; height: auto; }
-.schematic-row text { fill: #1c323e; font: 15px system-ui,sans-serif; unicode-bidi: plaintext; }
-.schematic-row path { fill: none; stroke: #275365; stroke-width: 3; }
-.schematic-row circle { fill: white; stroke: #275365; stroke-width: 2; }
-.schematic-row .wire-number { font-size: 11px; }
-.schematic-row.selected path, .schematic-row.selected circle { stroke: #c24825; stroke-width: 5; }
-.schematic-traces { padding-inline-start: 1.8em; overflow: auto; max-height: 195px; }
-.schematic-traces button { margin: 2px; text-align: left; }
-.schematic-traces button[aria-pressed=true] { background: #edb196; color: #162831; }
+.schematic-viewport { margin-top: 8px; overflow: auto; max-height: 65vh; background: #f9fcfb; border-radius: 6px; }
+.schematic-viewport svg { display: block; width: 100%; height: auto; }
+.schematic-viewport text { fill: #192e38; font: 600 15px system-ui,sans-serif; text-anchor: middle; }
+.schematic-viewport .pin-label { font-size: 11px; }
+.schematic-viewport .conductor, .schematic-viewport .symbol, .schematic-viewport .mechanical { fill: none; stroke: #253f4c; stroke-width: 2; stroke-linecap: round; }
+.schematic-viewport rect.symbol, .schematic-viewport circle.symbol { fill: #f9fcfb; }
+.schematic-viewport .mechanical { stroke-dasharray: 5 5; stroke-width: 1; }
+.schematic-viewport .junction { fill: #253f4c; }
 #extraControls input { max-width: 170px; }
 .training-symbol { margin-block: 5px; color: #254e61; font: 700 28px system-ui; text-align: center; }
-.schematic-flow { display: flex; align-items: center; gap: 0; overflow: auto; margin: 8px 0; padding: 6px; background: #f5faf9; color: #1c323e; border-radius: 6px; }
-.schematic-flow bdi { display: flex; align-items: center; white-space: nowrap; font: 600 13px system-ui,sans-serif; }
-.schematic-flow bdi:not(:last-child)::after { content: ''; display: inline-block; width: 16px; border-top: 2px solid #3b6573; margin: 0 4px; }
