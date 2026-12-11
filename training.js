@@ -310,11 +310,18 @@ byId('tester').onclick=()=>setMode(mode==='T'?'V':'T');
 byId('red').onclick=()=>{activeProbe=0;showReading(false);};
 byId('black').onclick=()=>{activeProbe=1;showReading(false);};
 byId('clear').onclick=()=>{probes=[];activeProbe=0;showReading(false);};
-function probe(name){
+const probeControls=ProbeControls.attach({
+  board:byId('devices'),meter:meterOutput,select:index=>{activeProbe=index;showReading(false);},
+  move:(index,terminal)=>{
+    activeProbe=index;
+    probe(terminal.dataset.node,false);
+  }
+});
+function probe(name,advance=true){
   if(mode==='T')probes=[name];
   else {
     probes[activeProbe]=name;
-    if(!probes[1-activeProbe])activeProbe=1-activeProbe;
+    if(advance&&!probes[1-activeProbe])activeProbe=1-activeProbe;
   }
   showReading(true);
 }
@@ -328,6 +335,7 @@ function showReading(save){
   if(probes[0]&&(mode==='T'||probes[1]))result=reading.read(mode,probes[0],probes[1]);
   meterOutput.textContent=result;
   continuityAudio.update(mode,result);
+  probeControls.update({targets:probes.map(name=>terminals.get(name)),index:activeProbe,measurement:mode,value:result});
   if(assessment.enabled()){
     const [a,b]=probes;
     assessment.record({mode,a,b,reading:result,compare:key=>lab.inspect({

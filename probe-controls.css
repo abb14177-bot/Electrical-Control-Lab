@@ -1,0 +1,25 @@
+.probe-dock {
+  position: fixed;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: calc(100vw - 20px);
+  padding: .4rem;
+  border: 1px solid #72919e;
+  border-radius: .6rem;
+  background: #1b2e38;
+  box-shadow: 0 2px 14px #0008;
+}
+.probe-dock[hidden], .probe-marker[hidden], .probe-ghost[hidden] { display: none !important; }
+.probe-dock output { min-width: 5.2em; padding: .3em .4em; border-radius: .3rem; color: #18291b; background: #d6e6be; direction: ltr; text-align: center; font: 700 14px ui-monospace,monospace; }
+.probe-choice, .probe-marker, .probe-ghost { touch-action: none; user-select: none; }
+button.probe-red, .probe-ghost.probe-red { background: #ad2535; color: white; }
+button.probe-black, .probe-ghost.probe-black { background: #101820; color: white; }
+.probe-choice[aria-pressed=true], .probe-marker[aria-pressed=true] { outline: 2px solid #f0cd6d; outline-offset: 1px; }
+button.probe-marker, .probe-ghost { position: fixed; z-index: 44; transform: translate(-50%,-50%); padding: 1px 3px; min-height: 20px; min-width: 24px; border: 1px solid #e4edf0; border-radius: 5px; font: 700 9px system-ui,sans-serif; }
+.probe-ghost { z-index: 46; pointer-events: none; transform: translate(4px,-24px); }
+body.probe-dock-visible #floating, body.probe-dock-visible .floating-reading { display: none !important; }
