@@ -1,7 +1,7 @@
 /* Electrical schematic symbols are shown in the de-energized reference state. */
 const Schematic = (() => {
   const ns='http://www.w3.org/2000/svg';
-  function sheet(svg,width,height,title) {
+  function sheet(svg,width,height,title,locate) {
     svg.replaceChildren();
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     svg.style.minWidth=Math.min(width,600)+'px';
@@ -11,18 +11,31 @@ const Schematic = (() => {
       for(const [key,data] of Object.entries(attrs))node.setAttribute(key,data);
       if(value)node.textContent=value;
       svg.append(node);
+      return node;
     }
     const path=(d,style)=>mark('path',{d,class:style||'conductor'});
     const label=(x,y,value,style='')=>mark('text',{x,y,class:style},value);
     const dot=(cx,cy)=>mark('circle',{cx,cy,r:3,class:'junction'});
     const circle=(cx,cy,r)=>mark('circle',{cx,cy,r,class:'symbol'});
     const box=(x,y,width,height)=>mark('rect',{x,y,width,height,class:'symbol'});
-    return {path,label,dot,circle,box};
+    function pin(x,y,value,id){
+      if(!locate||!id)return label(x,y,value,'pin-label');
+      const group=mark('g',{class:'schematic-pin',role:'button',tabindex:'0','aria-label':id,'data-pin':id});
+      const hit=mark('rect',{x:x-19,y:y-15,width:38,height:22,rx:3});
+      const text=label(x,y,value,'pin-label');
+      group.append(hit,text);
+      const activate=()=>locate(id);
+      group.addEventListener('click',activate);
+      group.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}
+      });
+    }
+    return {path,label,dot,circle,box,pin};
   }
 
-  function power(svg,kind) {
+  function power(svg,kind,locate) {
     const reverse=kind==='reverse',star=kind==='star';
-    const {path,label,circle,box,dot}=sheet(svg,620,star?630:520,'مخطط القدرة ثلاثي الخطوط');
+    const {path,label,circle,box,dot,pin}=sheet(svg,620,star?630:520,'مخطط القدرة ثلاثي الخطوط',locate);
     const columns=[140,260,380];
     const numbers=['1L1','3L2','5L3'], outputs=['2T1','4T2','6T3'];
     const phase=['L1','L2','L3'];
@@ -31,8 +44,8 @@ const Schematic = (() => {
         circle(x,y-14,2);circle(x,y+14,2);
         path(`M${x} ${y-14} l10 25`,'symbol');
         if(breaker)path(`M${x+4} ${y-2} l9 -3`,'symbol');
-        label(x-17,y-18,numbers[i],'pin-label');
-        label(x-17,y+29,outputs[i],'pin-label');
+        pin(x-17,y-18,numbers[i],name+'.'+numbers[i]);
+        pin(x-17,y+29,outputs[i],name+'.'+outputs[i]);
       });
       path(`M${xs[0]+8} ${y} H${xs.at(-1)+14}`,'mechanical');
       label(xs.at(-1)+49,y+4,name);
@@ -63,12 +76,12 @@ const Schematic = (() => {
     columns.forEach((x,i)=>{
       box(x-7,302,14,31);
       path(`M${x} 333 V382 L${251+i*9} 411`);
-      label(x-20,298,numbers[i],'pin-label');
-      label(x-20,348,outputs[i],'pin-label');
+      pin(x-20,298,numbers[i],'FR1.'+numbers[i]);
+      pin(x-20,348,outputs[i],'FR1.'+outputs[i]);
       if(kind==='dol'){
         circle(x,367,3);
-        label(x+24,367,'X1:'+['U','V','W'][i],'pin-label');
-      } else label(x,372,['U1','V1','W1'][i],'pin-label');
+        pin(x+24,367,'X1:'+['U','V','W'][i],'X1.'+['U','V','W'][i]);
+      } else pin(x,372,['U1','V1','W1'][i],'M1.'+['U1','V1','W1'][i]);
     });
     label(430,322,'FR1');
     circle(260,445,35);
@@ -84,18 +97,18 @@ const Schematic = (() => {
     const ends=['U2','V2','W2'],delta=['V1','W1','U1'];
     for(const [i,end] of ends.entries()){
       const y=536+30*i;
-      label(40,y+4,end,'pin-label');
+      pin(40,y+4,end,'M1.'+end);
       path(`M94 ${y} l29 -10 M329 ${y} H368 M399 ${y} H458 M368 ${y} l29 -10`,'symbol');
-      label(310,y+4,end,'pin-label');
-      label(480,y+4,delta[i],'pin-label');
+      pin(310,y+4,end,'M1.'+end);
+      pin(480,y+4,delta[i],'M1.'+delta[i]);
     }
     path('M109 520 V606 M383 520 V606','mechanical');
     label(195,527,'KY');label(462,527,'KD');
   }
 
-  function ladder(svg,kind) {
+  function ladder(svg,kind,locate) {
     const reverse=kind==='reverse',star=kind==='star';
-    const {path,label,box,dot}=sheet(svg,810,kind==='dol'?270:star?480:350,'مخطط التحكم بالسلم');
+    const {path,label,box,dot,pin}=sheet(svg,810,kind==='dol'?270:star?480:350,'مخطط التحكم بالسلم',locate);
     const left=32,right=774,top=64;
     const bottom=kind==='dol'?215:star?430:303;
     label(left,32,'L');label(right,32,'N');
@@ -104,14 +117,15 @@ const Schematic = (() => {
       path(`M${x-17} ${y-10} v20 M${x+17} ${y-10} v20`,'symbol');
       if(nc)path(`M${x-21} ${y+14} l42 -28`,'symbol');
       label(x,y-17,id);
-      label(x-20,y+23,pins[0],'pin-label');
-      label(x+20,y+23,pins[1],'pin-label');
+      const device=id==='STOP'&&kind!=='dol'?'SB0':id==='START'&&kind==='star'?'SB1':id.split(' · ')[0];
+      pin(x-20,y+23,pins[0],device+'.'+pins[0]);
+      pin(x+20,y+23,pins[1],device+'.'+pins[1]);
     }
     function coil(x,y,id) {
       box(x-28,y-12,56,24);
       label(x,y+4,id,'pin-label');
-      label(x-32,y+25,'A1','pin-label');
-      label(x+32,y+25,'A2','pin-label');
+      pin(x-32,y+25,'A1',id+'.A1');
+      pin(x+32,y+25,'A2',id+'.A2');
     }
     function series(y,leftX,rightX,items){
       let cursor=leftX;
@@ -119,7 +133,7 @@ const Schematic = (() => {
         const half=shape==='coil'?28:17;
         path(`M${cursor} ${y} H${x-half}`);
         if(shape==='coil')coil(x,y,id);
-        else if(shape==='fuse'){box(x-17,y-7,34,14);path(`M${x-17} ${y} h34`);label(x,y-17,id);label(x,y+23,'1–2','pin-label');}
+        else if(shape==='fuse'){box(x-17,y-7,34,14);path(`M${x-17} ${y} h34`);label(x,y-17,id);pin(x-20,y+23,'1',id+'.1');pin(x+20,y+23,'2',id+'.2');}
         else contact(x,y,id,pins,nc);
         cursor=x+half;
       }
@@ -158,18 +172,18 @@ const Schematic = (() => {
     }
   }
 
-  function signals(svg,kind) {
-    const {path,label,box,circle,dot}=sheet(svg,600,kind==='level'?345:270,'مخطط توصيل إشارات 24 فولت');
+  function signals(svg,kind,locate) {
+    const {path,label,box,circle,dot,pin}=sheet(svg,600,kind==='level'?345:270,'مخطط توصيل إشارات 24 فولت',locate);
     function tag(x,y,title,pins){
       box(x,y,120,65);
       label(x+60,y+31,title);
-      for(const [offset,pin] of pins)label(x+offset,y+57,pin,'pin-label');
+      for(const [offset,name] of pins)pin(x+offset,y+57,name,title.split(' · ')[0]+'.'+(title.startsWith('PS')&&name==='−'?'0V':name));
     }
     if(kind==='loop'){
       tag(55,55,'PS · 24 V',[[25,'+'],[95,'−']]);
       tag(240,55,'TX · 4–20 mA',[[25,'+'],[95,'−']]);
       path('M80 120 V170 H265 V120 M335 120 V190 H410 M150 120 V233 H520 V190 H452');
-      box(410,182,42,16);label(431,171,'250 Ω');label(409,209,'AI+','pin-label');label(455,209,'AI−','pin-label');
+      box(410,182,42,16);label(431,171,'250 Ω');pin(409,209,'AI+','AI.+');pin(455,209,'AI−','AI.−');
       return;
     }
     label(45,26,'+24 V');label(555,26,'0 V');
@@ -185,16 +199,16 @@ const Schematic = (() => {
     for(const [i,y] of [116,175].entries()){
       path(`M45 ${y} H158 m34 0 H310 M158 ${y} v-10 M192 ${y} v-10`);
       label(175,y-19,i?'LSH':'LSL');
-      label(294,y-7,i?'H':'L','pin-label');
+      pin(294,y-7,i?'H':'L','PLC.'+(i?'H':'L'));
       dot(45,y);
     }
     path('M455 116 H555 M382 225 V290 H476 M504 290 H555');
-    label(473,108,'M','pin-label');label(381,215,'Q','pin-label');
+    pin(473,108,'M','PLC.M');pin(381,215,'Q','PLC.Q');
     circle(490,290,14);path('M482 282 l16 16 M482 298 l16 -16','symbol');label(490,266,'H1');
     dot(555,116);
   }
 
-  function draw(container,kind) {
+  function draw(container,kind,locate) {
     const select=document.createElement('select');
     select.setAttribute('aria-label','مجموعة المخطط');
     const withPower=['dol','star','reverse'].includes(kind);
@@ -204,15 +218,16 @@ const Schematic = (() => {
     viewport.className='schematic-viewport';
     viewport.dir='ltr';
     const drawing=document.createElementNS(ns,'svg');
-    drawing.setAttribute('role','img');
+    drawing.setAttribute('role','group');
     const note=document.createElement('p');
     note.textContent=withPower?'الرموز في وضع السكون. الأرقام بجانب التلامسات هي أرقام الأطراف.':'تتبّع تغذية 24 V والإشارة والرجوع إلى 0 V من نقاط الأطراف.';
+    note.textContent+=' اختر رقم الطرف للانتقال إلى موقعه على اللوحة.';
     viewport.append(drawing);
     container.append(select,viewport,note);
     const render=()=>{
-      if(select.value==='power')power(drawing,kind);
-      else if(withPower)ladder(drawing,kind);
-      else signals(drawing,kind);
+      if(select.value==='power')power(drawing,kind,locate);
+      else if(withPower)ladder(drawing,kind,locate);
+      else signals(drawing,kind,locate);
     };
     select.onchange=render;
     render();

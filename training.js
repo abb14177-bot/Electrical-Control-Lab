@@ -21,7 +21,7 @@ byId('startForward').textContent=reversing?'START FWD':'START';
 byId('startReverse').hidden=!reversing;
 if(kind==='star')byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
 
-Schematic.draw(byId('schematic'),kind);
+Schematic.draw(byId('schematic'),kind,locateSchematicPin);
 if(controlLab){
   byId('supplyDescription').textContent='دائرة تحكم وإشارات · 24 V DC';
   byId('wiringNote').textContent=lab.note;
@@ -68,12 +68,51 @@ if(controlLab){
   }
 }
 
+let doorPanel, mountingPlate;
+if(!controlLab){
+  const cabinet=byId('devices');
+  cabinet.classList.add('motor-cabinet');
+  function zone(name,style){
+    const section=document.createElement('section');
+    section.className=style;
+    const title=document.createElement('h2');
+    title.textContent=name;
+    const content=document.createElement('div');
+    content.className='cabinet-zone';
+    section.append(title,content);
+    cabinet.append(section);
+    return content;
+  }
+  doorPanel=zone('باب اللوحة','door-panel');
+  mountingPlate=zone('داخل اللوحة','mounting-plate');
+  const door=byId('cabinetDoor');
+  door.hidden=false;
+  door.onclick=()=>{
+    const closed=cabinet.classList.toggle('door-closed');
+    door.textContent=closed?'فتح باب اللوحة':'إغلاق باب اللوحة';
+    door.setAttribute('aria-expanded',String(!closed));
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      doorPanel.animate([{transform:'perspective(620px) rotateY(-10deg)'},{transform:'none'}],{duration:190,easing:'ease-out'});
+    }
+    drawWires();
+  };
+}
+const doorDevices=new Set(['SB0','SBF','SBR','SB1']);
+const deviceControls={QF1:['power'],QF2:['control'],SB0:['stop'],SBF:['startForward'],
+  SBR:['startReverse'],SB1:['startForward'],FR1:['trip','reset']};
 for(const d of lab.devices){
   const card=document.createElement('article');
   card.className='card';
   const title=document.createElement('h2');
   title.textContent=d.id+' · '+d.label;
   card.append(title);
+  if(['KF','KR','KM','KY','KD'].includes(d.id)){
+    const mechanism=document.createElement('div');
+    mechanism.className='armature-indicator';
+    mechanism.setAttribute('role','img');
+    mechanism.setAttribute('aria-label','القلب المتحرك');
+    card.append(mechanism);
+  }
   if(controlLab){
     const marker=document.createElement('div');
     marker.className='training-symbol';
@@ -95,7 +134,19 @@ for(const d of lab.devices){
     buttons.append(button);
   }
   card.append(buttons);
-  byId('devices').append(card);
+  if(controlLab){
+    byId('devices').append(card);
+  } else {
+    const actions=deviceControls[d.id];
+    if(actions){
+      const frame=document.createElement('div');
+      frame.className='device-actions';
+      frame.append(...actions.map(byId));
+      card.append(frame);
+    }
+    if(d.id==='M1')card.classList.add('motor-outside');
+    (d.id==='M1'?byId('devices'):doorDevices.has(d.id)?doorPanel:mountingPlate).append(card);
+  }
   cards.set(d.id,card);
 }
 const catalogURL=new URL('devices/catalog.json',document.baseURI);
@@ -104,17 +155,33 @@ fetch(catalogURL).then(r=>r.json()).then(({devices})=>{
     const image=devices.find(item=>item.id===d.photo);
     if(!image?.photo)continue;
     const photo=new Image();
-    photo.alt='';
+    photo.alt=image.referenceOnly?'صورة مرجعية · '+image.model:'';
     photo.loading='lazy';
     photo.onerror=()=>photo.remove();
     photo.src=new URL(image.photo,catalogURL).href;
-    cards.get(d.id).insertBefore(photo,cards.get(d.id).lastElementChild);
+    const card=cards.get(d.id);
+    const glyph=card.querySelector('.training-symbol');
+    if(glyph)photo.addEventListener('load',()=>glyph.remove(),{once:true});
+    card.insertBefore(photo,card.querySelector('.pins'));
   }
 }).catch(()=>{});
 
 for(const [key,name] of Object.entries(lab.faults))byId('guess').add(new Option(name,key));
 
+const complete=(steps,event)=>{
+  if(kind==='sensor')return steps.has('sensorOn')&&steps.has('sensorOff');
+  if(kind==='level')return steps.has('fill')&&event==='highStop';
+  if(kind==='loop')return steps.has('lowSignal')&&steps.has('highSignal');
+  if(reversing)return steps.has('FWD')&&steps.has('REV')&&event==='stop';
+  return steps.has('Y')&&steps.has('Δ')&&event==='stop';
+};
+const assessment=Assessment.create({
+  panel:byId('assessment'), options:Object.entries(lab.faults),
+  reset:()=>fresh('none',false,true), refresh:update
+});
+
 function update(){
+  session.activeFaults=assessment.faults();
   session.elapsed=startTime===null?0:performance.now()-startTime;
   session=lab.settle(session);
   if(!session.on.timer)startTime=null;
@@ -133,11 +200,23 @@ function update(){
     document.querySelectorAll('[data-action]').forEach(button=>button.setAttribute(
       'aria-pressed',String(kind==='sensor'?session.target:session.level===button.dataset.action)));
     showReading(false);
+    if(!session.isolated){
+      const event=kind==='sensor'?(session.target&&reading.on?'sensorOn':!session.target&&!reading.on?'sensorOff':null):
+        kind==='level'?(reading.on?'fill':session.level==='high'&&!session.filling?'highStop':null):
+        session.percent===0&&reading.read('D','AI.+','AI.−')==='1.00 V DC'?'lowSignal':
+        session.percent===100&&reading.read('D','AI.+','AI.−')==='5.00 V DC'?'highSignal':null;
+      assessment.observe(event,complete);
+    }
     return;
   }
   const contactors={KF:'forward',KR:'reverse',KM:'main',KY:'star',KD:'delta',KT:'timer'};
   for(const [id,key] of Object.entries(contactors)){
-    if(cards.has(id))cards.get(id).dataset.on=String(Boolean(session.on[key]));
+    if(cards.has(id)){
+      const card=cards.get(id);
+      card.dataset.on=String(Boolean(session.on[key]));
+      const mechanism=card.querySelector('.armature-indicator');
+      if(mechanism)mechanism.setAttribute('aria-label',session.on[key]?'القلب ملتقط':'القلب مفصول');
+    }
   }
   cards.get('M1').dataset.on=String(reading.motion!=='STOP');
   cards.get('M1').dataset.motion=reading.motion;
@@ -150,9 +229,11 @@ function update(){
   }
   byId('isolate').textContent=session.isolated?'إعادة التغذية':'عزل التغذية';
   showReading(false);
+  if(!session.isolated&&reading.motion!=='STOP')assessment.observe(reading.motion,complete);
 }
 
-function fresh(fault='none', keepDiagnosis=false){
+function fresh(fault='none', keepDiagnosis=false, fromAssessment=false){
+  if(!fromAssessment)assessment.clear();
   if(!keepDiagnosis)diagnostic.clear();
   clearTimeout(timerHandle);
   session={power:true, control:true, isolated:false, fault, trip:false, held:null, on:{}, target:false, level:'middle', filling:false, percent:50};
@@ -179,7 +260,9 @@ function bindStart(id,key){
 bindStart('startForward',reversing?'forward':'main');
 bindStart('startReverse','reverse');
 byId('stop').onclick=()=>{
+  const running=reading.motion!=='STOP';
   session.held=null; session.stopHeld=true; update();
+  if(running&&reading.motion==='STOP')assessment.observe('stop',complete);
   session.stopHeld=false; update();
 };
 for(const key of ['power','control','isolated']){
@@ -245,6 +328,12 @@ function showReading(save){
   if(probes[0]&&(mode==='T'||probes[1]))result=reading.read(mode,probes[0],probes[1]);
   meterOutput.textContent=result;
   continuityAudio.update(mode,result);
+  if(assessment.enabled()){
+    const [a,b]=probes;
+    assessment.record({mode,a,b,reading:result,compare:key=>lab.inspect({
+      ...session,activeFaults:session.activeFaults?.filter(f=>f!==key)
+    }).read(mode,a,b)});
+  }
   byId('probeInfo').textContent=mode==='T'?(probes[0]||'المس طرفًا بالتيستر'):
     ('V: '+(probes[0]||'—')+' / COM: '+(probes[1]||'—'));
   if(save&&result!=='—'){
@@ -262,9 +351,20 @@ function syncFloating(){
 }
 addEventListener('scroll',syncFloating,{passive:true});
 
+function locateSchematicPin(node){
+  if(byId('devices').classList.contains('door-closed'))byId('cabinetDoor').click();
+  const target=terminals.get(node);
+  if(!target)return false;
+  target.classList.add('schematic-target');
+  target.scrollIntoView({block:'center',inline:'center'});
+  target.focus({preventScroll:true});
+  setTimeout(()=>target.classList.remove('schematic-target'),1600);
+  return true;
+}
 function drawWires(){
   const svg=byId('cables');
   svg.replaceChildren();
+  if(byId('devices').classList.contains('door-closed'))return;
   const chosen=byId('wiringFilter').value;
   const wires=selectedWire?[selectedWire]:lab.wires.filter(w=>w.group===chosen);
   const box=svg.getBoundingClientRect();
@@ -278,7 +378,17 @@ function drawWires(){
     const path=document.createElementNS(svg.namespaceURI,'path');
     path.setAttribute('d',`M${x} ${y} V${lane} H${u} V${v}`);
     path.setAttribute('stroke',w.a.endsWith('.PE')?'#348d48':w.b.endsWith('.N')?'#1b72a9':w.group==='power'?'#503521':'#ba3e27');
+    const number='W'+(lab.wires.indexOf(w)+1);
+    path.dataset.wire=number;
     svg.append(path);
+    if(byId('wireNumbers').checked){
+      const tag=document.createElementNS(svg.namespaceURI,'text');
+      tag.setAttribute('x',(x+u)/2+3);
+      tag.setAttribute('y',lane-3);
+      tag.setAttribute('class','wire-identifier');
+      tag.textContent=number;
+      svg.append(tag);
+    }
   }
 }
 function listWires(){
@@ -288,7 +398,7 @@ function listWires(){
   const group=byId('wiringFilter').value;
   for(const wire of lab.wires.filter(w=>group==='off'||group===w.group)){
     const item=document.createElement('li'), button=document.createElement('button');
-    button.textContent=wire.a+' → '+wire.b;
+    button.textContent='W'+(lab.wires.indexOf(wire)+1)+' · '+wire.a+' → '+wire.b;
     button.onclick=()=>{
       selectedWire=wire===selectedWire?null:wire;
       drawWires();
@@ -299,6 +409,7 @@ function listWires(){
   drawWires();
 }
 byId('wiringFilter').onchange=listWires;
+byId('wireNumbers').onchange=drawWires;
 new ResizeObserver(drawWires).observe(byId('devices'));
 listWires();
 fresh();

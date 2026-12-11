@@ -3,7 +3,7 @@ const {readFileSync} = require('node:fs');
 const {runInNewContext} = require('node:vm');
 const {test} = require('node:test');
 
-const DOL = runInNewContext(readFileSync(require.resolve('../circuit.js'), 'utf8') + '\nDOL');
+const DOL = runInNewContext(['faults','network','circuit'].map(f=>readFileSync(require.resolve('../'+f+'.js'),'utf8')).join('\n') + '\nDOL');
 const healthy = {power:true, control:true, isolated:false, fault:'none', km:false};
 const state = (changes = {}) => ({...healthy, ...changes});
 const read = (mode, a, b, changes) => DOL.snapshot(state(changes)).measure(mode,a,b);
@@ -72,4 +72,21 @@ test('ohms, continuity, DC average and tester', () => {
   assert.equal(read('T','N'), '○');
   assert.equal(read('T','21'), 'FLOAT');
   assert.equal(read('T','P0',null,{isolated:true}), '○');
+});
+
+test('finite connection resistance creates a load-dependent voltage drop',()=>{
+  const stateUnderLoad={held:true,activeFaults:['weakContact']};
+  assert.equal(read('V','q','f',stateUnderLoad),'76.7 V');
+  assert.equal(read('V','a','r',stateUnderLoad),'153.3 V');
+  assert.equal(read('V','q','f',{activeFaults:['weakContact']}),'0.0 V');
+  assert.equal(DOL.energized(state(stateUnderLoad)),false);
+  assert.equal(read('R','q','f',{isolated:true,activeFaults:['weakContact']}),'1600.0 Ω');
+});
+
+test('simultaneous fuse and neutral opens can be isolated independently',()=>{
+  const both={isolated:true,activeFaults:['fuse','neutral']};
+  assert.equal(read('C','q','f',both),'OL');
+  assert.equal(read('C','r','N',both),'OL');
+  assert.equal(read('C','q','f',{...both,activeFaults:['neutral']}),'● BEEP');
+  assert.equal(read('C','r','N',{...both,activeFaults:['fuse']}),'● BEEP');
 });

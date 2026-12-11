@@ -431,6 +431,48 @@
       "license": "Schneider Electric manufacturer media, externally hosted",
       "hotspots": {},
       "status": "manufacturer reference photograph for labeled timer terminals"
+    },
+    {
+      "id": "PS24",
+      "type": "24 V power supply",
+      "model": "ABL8MEM24012",
+      "terminals": [
+        "+",
+        "0V"
+      ],
+      "photo": "https://download.se.com/files?p_Doc_Ref=ABL8MEM24012_DA19&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/ABL8MEM24012/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "status": "reference photograph; displayed terminals are virtual circuit designations",
+      "referenceOnly": true
+    },
+    {
+      "id": "PLC221",
+      "type": "PLC reference",
+      "model": "TM221CE16R",
+      "terminals": [
+        "I0.0",
+        "M"
+      ],
+      "photo": "https://download.se.com/files?p_Doc_Ref=PF130224&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/TM221CE16R/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "status": "reference photograph; displayed terminals are virtual circuit designations",
+      "referenceOnly": true
+    },
+    {
+      "id": "H1LED",
+      "type": "24 V pilot light",
+      "model": "XB5AVB3",
+      "terminals": [
+        "+",
+        "−"
+      ],
+      "photo": "https://download.se.com/files?p_Doc_Ref=XB5AVB3_Main_2023&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/XB5AVB3/",
+      "license": "Schneider Electric manufacturer media, externally hosted",
+      "status": "reference photograph; displayed terminals are virtual circuit designations",
+      "referenceOnly": true
     }
   ]
 }

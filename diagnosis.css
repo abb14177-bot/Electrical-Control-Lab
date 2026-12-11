@@ -11,3 +11,9 @@
 .diagnosis-steps li { margin-block: .35em; }
 .diagnosis-steps ol, .diagnosis-steps ul { padding-inline-start: 1.4em; }
 .diagnosis-steps ul { overflow-wrap: anywhere; font-size: .85rem; }
+.assessment { margin: 10px; padding: 10px; border: 1px solid #527384; border-radius: 8px; background: #182c36; color: #e7f1f5; }
+.assessment summary { cursor: pointer; font-weight: 700; }
+.assessment fieldset { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 6px; margin: 8px 0; }
+.assessment fieldset label { font-size: .9em; }
+.assessment button, .assessment select { margin-block: 4px; }
+.assessment [data-feedback] { min-height: 1.5em; margin: 8px 0; }

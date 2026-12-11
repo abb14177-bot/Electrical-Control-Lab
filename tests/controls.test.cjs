@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {runInNewContext}=require('node:vm');
 const {test}=require('node:test');
-const C=runInNewContext(['network','controls'].map(f=>readFileSync(require.resolve('../'+f+'.js'),'utf8')).join('\n')+'\nControls');
+const C=runInNewContext(['faults','network','controls'].map(f=>readFileSync(require.resolve('../'+f+'.js'),'utf8')).join('\n')+'\nControls');
 const state={fault:'none',target:false,level:'middle',filling:false,percent:50};
 test('PNP feeds the digital input only with detection and an intact signal wire',()=>{
   const c=C.design('sensor'), active={...state,target:true}, failed={...active,fault:'signal'};
@@ -33,4 +33,10 @@ test('loop gives 1–5 V with 250 Ω, localizes an open and recognizes a wrong s
   assert.equal(v({fault:'lowSignal'}),'1.00 V DC');
   assert.equal(v({fault:'shunt'}),'1.20 V DC');
   assert.equal(c.inspect({...state,isolated:true,fault:'shunt'}).read('R','AI.+','AI.−'),'100.0 Ω');
+});
+
+test('DC reads signed voltage and no AC component',()=>{
+  const c=C.design('loop'), n=c.inspect(state);
+  assert.equal(n.read('D','AI.−','AI.+'),'-3.00 V DC');
+  assert.equal(n.read('V','AI.−','AI.+'),'0.0 V');
 });

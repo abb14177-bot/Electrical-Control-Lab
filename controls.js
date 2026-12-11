@@ -51,25 +51,25 @@ const Controls = (() => {
   function design(kind) {
     if (!Object.hasOwn(specs,kind)) return null;
     const spec = specs[kind];
-    const devices = spec.devices.map(([id,label,pins])=>({id,label,pins}));
+    const devices = spec.devices.map(([id,label,pins])=>({id,label,pins,photo:{PS:'PS24',PLC:'PLC221',H1:'H1LED'}[id]}));
     const wires = spec.wires.map(([a,b,fault])=>({a,b,fault,group:'control'}));
     const nodes = devices.flatMap(d=>d.pins.map(pin=>d.id+'.'+pin));
     const guides=Object.fromEntries(Object.entries(spec.faults).map(([key,[name,instruction]])=>[key,[name,[instruction]]]));
     const faults = Object.fromEntries(Object.entries(spec.faults).map(([key,[name]])=>[key,name]));
     function edges(s) {
-      const connections = wires.filter(w=>w.fault!==s.fault).map(w=>[w.a,w.b,0]);
+      const connections = wires.filter(w=>!Faults.active(s,w.fault)).map(w=>[w.a,w.b,0]);
       if (kind==='sensor') {
         connections.push(['PLC.I0.0','PLC.M',10000]);
-        if (s.target && s.fault!=='sensor') connections.push(['B1.BN','B1.BK',0]);
+        if (s.target && !Faults.active(s,'sensor')) connections.push(['B1.BN','B1.BK',0]);
       } else if (kind==='level') {
         connections.push(['PLC.L','PLC.M',10000],['PLC.H','PLC.M',10000]);
         if (s.level==='low') connections.push(['LSL.COM','LSL.NO',0]);
         if (s.level==='high') connections.push(['LSH.COM','LSH.NO',0]);
         connections.push(['PLC.Q',s.filling?'PS.+':'PLC.M',0]);
-        if (s.fault!=='lamp') connections.push(['H1.+','H1.−',2400]);
+        if (!Faults.active(s,'lamp')) connections.push(['H1.+','H1.−',2400]);
       } else {
-        const shunt=s.fault==='shunt'?100:250;
-        const amps=s.fault==='lowSignal'?.004:.004+.016*s.percent/100;
+        const shunt=Faults.active(s,'shunt')?100:250;
+        const amps=Faults.active(s,'lowSignal')?.004:.004+.016*s.percent/100;
         connections.push(['AI.+','AI.−',shunt]);
         if (!s.isolated) connections.push(['TX.+','TX.−',24/amps-shunt]);
       }
@@ -88,7 +88,7 @@ const Controls = (() => {
       const n=network(s);
       const input=(pin,ref)=>(n.voltage(pin,ref)??0)>18;
       const on=kind==='sensor'?input('PLC.I0.0','PLC.M'):
-        kind==='level'&&s.fault!=='lamp'&&input('H1.+','H1.−');
+        kind==='level'&&!Faults.active(s,'lamp')&&input('H1.+','H1.−');
       const signal=kind==='loop'?n.voltage('AI.+','AI.−'):null;
       const status=kind==='sensor'?'مدخل PLC ‏I0.0 = '+Number(on):
         kind==='level'?'طلب التعبئة '+(s.filling?'فعّال':'متوقف')+' · المصباح '+(on?'مضاء':'مطفأ'):
@@ -102,8 +102,8 @@ const Controls = (() => {
             return mode==='C'?(value<50?'● BEEP':'OL'):Number.isFinite(value)?value.toFixed(1)+' Ω':'OL';
           }
           if (mode==='V') return '0.0 V';
-          const value=n.voltage(a,b);
-          return s.isolated?'0.00 V':value===null?'FLOAT':value.toFixed(2)+' V DC';
+          const delta=n.difference(a,b);
+          return s.isolated?'0.00 V':delta===null?'FLOAT':(Math.abs(delta[0])<1e-9?0:delta[0]).toFixed(2)+' V DC';
         }
       };
     }

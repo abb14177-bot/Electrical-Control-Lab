@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {runInNewContext}=require('node:vm');
 const {test}=require('node:test');
-const Starters=runInNewContext(['network','starters'].map(file=>
+const Starters=runInNewContext(['faults','network','starters'].map(file=>
   readFileSync(require.resolve('../'+file+'.js'),'utf8')).join('\n')+'\nStarters');
 const state=(change={})=>({power:true,control:true,isolated:false,fault:'none',on:{},elapsed:0,...change});
 const reverse=Starters.design('reverse'), star=Starters.design('star');

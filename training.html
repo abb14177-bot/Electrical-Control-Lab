@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مختبر الكنترول الكهربائي</title>
-<link rel="stylesheet" href="training.css?v=20"><link rel="stylesheet" href="schematic.css?v=20.3"><link rel="stylesheet" href="diagnosis.css?v=20.1">
-<script defer src="network.js?v=20"></script>
-<script defer src="starters.js?v=20"></script>
+<link rel="stylesheet" href="training.css?v=next.1"><link rel="stylesheet" href="schematic.css?v=next.1"><link rel="stylesheet" href="diagnosis.css?v=next.1">
+<script defer src="faults.js?v=next.1"></script>
+<script defer src="network.js?v=next.1"></script>
+<script defer src="assessment.js?v=next.1"></script>
+<script defer src="starters.js?v=next.1"></script>
 <script defer src="continuity-audio.js?v=20.0.4"></script>
 <script defer src="diagnosis.js?v=20.2"></script>
-<script defer src="controls.js?v=20.2"></script>
-<script defer src="schematic.js?v=20.3"></script>
-<script defer src="training.js?v=20.3"></script>
+<script defer src="controls.js?v=next.1"></script>
+<script defer src="schematic.js?v=next.1"></script>
+<script defer src="training.js?v=next.1"></script>
 </head>
 <body>
 <header>
@@ -64,7 +66,7 @@
           <option value="power">أسلاك القدرة</option><option value="control">أسلاك الكنترول</option>
         </select>
       </label>
-      <p id="wiringNote">اختر طرفًا للقياس. تعرض القائمة أسلاك كل مجموعة.</p>
+      <label><input id="wireNumbers" type="checkbox"> أرقام الأسلاك</label><button id="cabinetDoor" type="button" aria-expanded="true" hidden>إغلاق باب اللوحة</button><p id="wiringNote">اختر طرفًا للقياس. تعرض القائمة أسلاك كل مجموعة.</p>
     </div>
     <details id="schematic" class="schematic"><summary>المخطط</summary></details><div class="cabinet">
       <svg id="cables" aria-hidden="true"></svg>
@@ -79,6 +81,7 @@
       <button id="diagnose">تحقق</button><button id="repair">إصلاح</button><button id="revealDiagnosis" type="button">كيف أشخّص العطل؟</button>
     </div>
     <p id="result" role="status"></p>
+    <details id="assessment" class="assessment"><summary>تقييم تشخيص الأعطال</summary></details>
     <section id="diagnosisSteps" class="diagnosis-steps" hidden aria-label="شرح التشخيص"></section>
     <details><summary>سجل القياسات</summary><ul id="log" dir="ltr"></ul></details>
   </section>

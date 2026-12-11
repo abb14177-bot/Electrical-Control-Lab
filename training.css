@@ -52,3 +52,34 @@ summary { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .card[data-motion]:not([data-motion="STOP"]) h2::before { animation: none; }
 }
+#devices.motor-cabinet {
+  grid-template-columns: minmax(130px,1fr) minmax(0,3fr);
+  gap: 12px;
+}
+.motor-cabinet > section { min-width: 0; background: #344a55; border: 2px solid #6b8189; border-radius: 7px; padding: 7px; }
+.motor-cabinet > section > h2 { margin: 0 0 7px; font-size: 14px; }
+.cabinet-zone { display: grid; gap: 7px; }
+.mounting-plate .cabinet-zone { grid-template-columns: repeat(auto-fit,minmax(min(100%,133px),1fr)); }
+.door-panel .card { background: #c0d0d5; }
+.motor-outside { grid-column: 1 / -1; }
+.motor-cabinet.door-closed { grid-template-columns: minmax(0,1fr); }
+.door-closed .mounting-plate, .door-closed .door-panel .pins,
+.door-closed .motor-outside .pins { display: none; }
+.door-closed .door-panel .cabinet-zone { grid-template-columns: repeat(auto-fit,minmax(min(100%,120px),1fr)); }
+.device-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-block-start: 6px; }
+.device-actions button { position: relative; z-index: 1; }
+.device-actions button:active { transform: translateY(2px); }
+.device-actions #stop { border-color: #c45a5b; }
+.device-actions #startForward, .device-actions #startReverse { border-color: #5e998b; }
+@media (max-width: 550px) {
+  #devices.motor-cabinet { grid-template-columns: minmax(0,1fr); }
+  .door-panel .cabinet-zone { grid-template-columns: repeat(auto-fit,minmax(min(100%,103px),1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .device-actions button:active { transform: none; }
+}
+.door-panel .cabinet-zone { transform-origin: right center; }
+.armature-indicator { display: block; width: 29px; height: 13px; margin: 4px auto; border: 1px solid #55717e; border-radius: 2px; background: #243d48; overflow: hidden; }
+.armature-indicator::before { content: ''; display: block; width: 10px; height: 9px; margin: 1px; background: #c9dde3; transition: transform 140ms ease; }
+.card[data-on=true] .armature-indicator::before { background: #76e4ad; transform: translateX(-15px); }
+@media (prefers-reduced-motion: reduce) { .armature-indicator::before { transition: none; } }

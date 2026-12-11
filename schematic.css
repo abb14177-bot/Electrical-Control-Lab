@@ -18,3 +18,18 @@
 .schematic-viewport .junction { fill: #253f4c; }
 #extraControls input { max-width: 170px; }
 .training-symbol { margin-block: 5px; color: #254e61; font: 700 28px system-ui; text-align: center; }
+.schematic-pin { cursor: pointer; }
+.schematic-pin rect { fill: transparent; }
+.schematic-pin:hover rect, .schematic-pin:focus rect { fill: #b9e2db; }
+#panel .schematic-target, .pin.schematic-target {
+  outline: 3px solid #00a68e !important;
+  outline-offset: 3px;
+}
+.wire-identifier {
+  fill: #101e23;
+  stroke: #f2f8f7;
+  stroke-width: 2px;
+  paint-order: stroke;
+  font: 700 10px ui-monospace,monospace;
+  pointer-events: none;
+}

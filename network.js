@@ -59,6 +59,8 @@ const Network = (() => {
 
   function create(edges,nodes,sources) {
     const {root,links}=reduce(edges,nodes);
+    const terminals=new Set(nodes);
+    const parentNode=node=>terminals.has(node);
     const fixed=new Map();
     for (const [node,v] of Object.entries(sources)) {
       const key=root(node), existing=fixed.get(key);
@@ -78,12 +80,18 @@ const Network = (() => {
         potentials.set(node,values.get(node));
       }
     }
-    function voltage(a,b) {
+    function difference(a,b) {
+      if(!parentNode(a)||!parentNode(b))return null;
       const u=potentials.get(root(a)), v=potentials.get(root(b));
-      if (u && v) return Math.hypot(u[0]-v[0],u[1]-v[1]);
-      return islands.get(root(a))===islands.get(root(b)) ? 0 : null;
+      if(u && v)return [u[0]-v[0],u[1]-v[1]];
+      return islands.get(root(a))===islands.get(root(b)) ? [0,0] : null;
+    }
+    function voltage(a,b){
+      const delta=difference(a,b);
+      return delta ? Math.hypot(...delta) : null;
     }
     function resistance(a,b) {
+      if(!parentNode(a)||!parentNode(b))return Infinity;
       const u=root(a), v=root(b);
       if (u===v) return 0;
       const island=islands.get(u);
@@ -92,7 +100,7 @@ const Network = (() => {
       const current=links.get(u).reduce((sum,[node,g])=>sum+g*(1-values.get(node)[0]),0);
       return 1/current;
     }
-    return {shorted:false,voltage,resistance};
+    return {shorted:false,voltage,difference,resistance};
   }
 
   return {create};

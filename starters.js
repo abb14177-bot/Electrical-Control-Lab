@@ -20,12 +20,12 @@ const Starters = (() => {
     function wire(a,b,group='control',fault) { wires.push({a,b,group,fault}); }
     function contact(a,b,enabled) { components.push({a,b,enabled,r:0}); }
     function coil(id,key,fault) {
-      components.push({a:id+'.A1',b:id+'.A2',enabled:s=>s.fault!==fault,r:3200,key});
+      components.push({a:id+'.A1',b:id+'.A2',enabled:s=>!Faults.active(s,fault),r:3200,key});
       wire(id+'.A2','X1.N');
     }
     function poles(id,key) {
       for(const [i,pin] of powerIn.entries()){
-        contact(id+'.'+pin,id+'.'+powerOut[i],s=>s.on[key]&&!(s.fault==='pole'&&i===1&&key===(reversing?'reverse':'delta')));
+        contact(id+'.'+pin,id+'.'+powerOut[i],s=>s.on[key]&&!(Faults.active(s,'pole')&&i===1&&key===(reversing?'reverse':'delta')));
       }
     }
     function contactor(key,label) {
@@ -33,12 +33,12 @@ const Starters = (() => {
       device(id,label,[...powerIn,...powerOut,'A1','A2','13','14','21','22'],'KM1');
       poles(id,key);
       coil(id,key,key+'Coil');
-      contact(id+'.13',id+'.14',s=>s.on[key]&&!(s.fault==='hold'&&key===(reversing?'forward':'main')));
-      contact(id+'.21',id+'.22',s=>!s.on[key]&&!(s.fault==='interlock'&&key===(reversing?'forward':'star')));
+      contact(id+'.13',id+'.14',s=>s.on[key]&&!(Faults.active(s,'hold')&&key===(reversing?'forward':'main')));
+      contact(id+'.21',id+'.22',s=>!s.on[key]&&!(Faults.active(s,'interlock')&&key===(reversing?'forward':'star')));
     }
     function start(id,label,key,contactorId,input) {
       device(id,label,['3','4'],'SB2');
-      contact(id+'.3',id+'.4',s=>s.held===key&&s.fault!==key+'Start');
+      contact(id+'.3',id+'.4',s=>s.held===key&&!Faults.active(s,key+'Start'));
       wire(input,id+'.3');
       wire(id+'.3',contactorId+'.13');
       wire(id+'.4',contactorId+'.14');
@@ -61,13 +61,13 @@ const Starters = (() => {
     wire('X1.L','QF2.1');
     contact('QF2.1','QF2.2',s=>s.control);
     wire('QF2.2','FU1.1');
-    contact('FU1.1','FU1.2',s=>s.fault!=='fuse');
+    contact('FU1.1','FU1.2',s=>!Faults.active(s,'fuse'));
     wire('FU1.2','QF1.11');
     contact('QF1.11','QF1.14',s=>s.power);
     wire('QF1.14','SB0.1');
-    contact('SB0.1','SB0.2',s=>!s.stopHeld&&s.fault!=='stop');
+    contact('SB0.1','SB0.2',s=>!s.stopHeld&&!Faults.active(s,'stop'));
     wire('SB0.2','FR1.95');
-    contact('FR1.95','FR1.96',s=>!s.trip&&s.fault!=='overloadContact');
+    contact('FR1.95','FR1.96',s=>!s.trip&&!Faults.active(s,'overloadContact'));
     contact('FR1.97','FR1.98',s=>Boolean(s.trip));
 
     if (reversing) {
@@ -93,8 +93,8 @@ const Starters = (() => {
       coil('KT','timer','timerCoil');
       wire('SB1.4','KM.A1');
       wire('KM.A1','KT.A1'); wire('KM.A1','KT.15');
-      contact('KT.15','KT.18',s=>s.on.timer&&(s.elapsed<3000||s.fault==='timerStuck'));
-      contact('KT.15','KT.28',s=>s.on.timer&&s.elapsed>=3100&&s.fault!=='timerStuck'&&s.fault!=='timerOutput');
+      contact('KT.15','KT.18',s=>s.on.timer&&(s.elapsed<3000||Faults.active(s,'timerStuck')));
+      contact('KT.15','KT.28',s=>s.on.timer&&s.elapsed>=3100&&!Faults.active(s,'timerStuck')&&!Faults.active(s,'timerOutput'));
       wire('KT.18','KD.21'); wire('KD.22','KY.A1');
       wire('KT.28','KY.21'); wire('KY.22','KD.A1');
       for(const [i,pin] of powerIn.entries()){
@@ -111,7 +111,7 @@ const Starters = (() => {
     const coils=components.filter(c=>c.key);
     function network(s) {
       const edges=[
-        ...wires.filter(w=>!w.fault||w.fault!==s.fault).map(w=>[w.a,w.b,0]),
+        ...wires.filter(w=>!w.fault||!Faults.active(s,w.fault)).map(w=>[w.a,w.b,0]),
         ...components.filter(c=>c.enabled(s)).map(c=>[c.a,c.b,c.r])
       ];
       return Network.create(edges,nodes,s.isolated?{}:feeds);
