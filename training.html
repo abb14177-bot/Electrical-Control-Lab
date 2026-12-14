@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مختبر الكنترول الكهربائي</title>
-<link rel="stylesheet" href="training.css?v=next.3"><link rel="stylesheet" href="schematic.css?v=next.1"><link rel="stylesheet" href="diagnosis.css?v=next.1">
+<link rel="stylesheet" href="training.css?v=next.4"><link rel="stylesheet" href="schematic.css?v=next.1"><link rel="stylesheet" href="diagnosis.css?v=next.1">
 <script defer src="faults.js?v=next.1"></script>
 <script defer src="network.js?v=next.1"></script>
 <script defer src="assessment.js?v=next.1"></script>
@@ -15,7 +15,8 @@
 <script defer src="schematic.js?v=next.1"></script>
 <link rel="stylesheet" href="probe-controls.css?v=next.2">
 <script defer src="probe-controls.js?v=next.2"></script>
-<script defer src="training.js?v=next.3"></script>
+<script defer src="wire-routing.js?v=next.4"></script>
+<script defer src="training.js?v=next.4"></script>
 </head>
 <body>
 <header>
@@ -68,7 +69,7 @@
           <option value="power">أسلاك القدرة</option><option value="control">أسلاك الكنترول</option>
         </select>
       </label>
-      <label><input id="wireNumbers" type="checkbox"> أرقام الأسلاك</label><button id="cabinetDoor" type="button" aria-expanded="true" hidden>إغلاق باب اللوحة</button><p id="wiringNote">اختر طرفًا للقياس. تعرض القائمة أسلاك كل مجموعة.</p>
+      <label>تتبّع سلك <select id="wireTrace" aria-label="تتبّع سلك"></select></label><label><input id="wireNumbers" type="checkbox"> أرقام الأسلاك</label><button id="cabinetDoor" type="button" aria-expanded="true" hidden>إغلاق باب اللوحة</button><p id="wiringNote">اختر طرفًا للقياس. تعرض القائمة أسلاك كل مجموعة.</p>
     </div>
     <details id="schematic" class="schematic"><summary>المخطط</summary></details><div class="cabinet">
       <svg id="cables" aria-hidden="true"></svg>
