@@ -19,6 +19,7 @@ byId('circuitChoice').value='training.html?c='+kind;
 byId('circuitChoice').onchange=e=>{location.href=e.target.value};
 byId('startForward').textContent=reversing?'START FWD':'START';
 byId('startReverse').hidden=!reversing;
+byId('wireLegend').hidden=Boolean(controlLab);
 if(reversing)byId('wiringNote').textContent='أسلاك القدرة والكنترول تمر في مجارٍ منفصلة. المس سلكًا لإبرازه، أو المسه مرة أخرى للعودة إلى العرض الكامل.';
 if(kind==='star')byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
 
@@ -415,12 +416,18 @@ function locateSchematicPin(node){
   setTimeout(()=>target.classList.remove('schematic-target'),1600);
   return true;
 }
+function wireCategory(wire){
+  if(wire.a.endsWith('.PE')||wire.b.endsWith('.PE'))return 'earth';
+  if(wire.a.endsWith('.N')||wire.b.endsWith('.N'))return 'neutral';
+  return wire.group;
+}
 function drawWires(){
   const svg=byId('cables');
   svg.replaceChildren();
   if(byId('devices').classList.contains('door-closed'))return;
   const chosen=byId('wiringFilter').value;
   const wires=lab.wires.filter(w=>w===selectedWire||((reversing||!selectedWire)&&(chosen==='all'||w.group===chosen)));
+  const overlay=document.createDocumentFragment();
   if(!wires.length)return;
   const box=svg.getBoundingClientRect();
   const relative=r=>({left:r.left-box.left,right:r.right-box.left,
@@ -484,8 +491,7 @@ function drawWires(){
   const lanes=[];
   for(const [i,w] of wires.entries()){
     const a=point(w.a),b=point(w.b);
-    const color=w.a.endsWith('.PE')?'#278046':w.b.endsWith('.N')?'#176994':
-      w.group==='power'?'#5b3822':'#9e372d';
+    const category='wire-'+wireCategory(w);
     const number='W'+(lab.wires.indexOf(w)+1);
     let points;
     if(ducts){
@@ -494,7 +500,10 @@ function drawWires(){
       const first={x,y:nearest(a.exit.y)},last={x,y:nearest(b.exit.y)};
       const entry=WireRouting.route(a.exit,first,obstacles,lanes);
       const exit=WireRouting.route(last,b.exit,obstacles,lanes);
-      points=entry&&exit?[...entry,...exit]:WireRouting.route(a.exit,b.exit,obstacles,lanes);
+      // Nearby devices can share their cross duct without detouring through the side gutter.
+      points=first.y===last.y&&Math.abs(a.exit.x-b.exit.x)<box.width*.45
+        ? WireRouting.route(a.exit,b.exit,obstacles,lanes)
+        : entry&&exit?[...entry,...exit]:WireRouting.route(a.exit,b.exit,obstacles,lanes);
     }else if(obstacles.length){
       points=WireRouting.route(a.exit,b.exit,obstacles,lanes);
     }else{
@@ -507,9 +516,12 @@ function drawWires(){
     }
     for(let j=1;j<points.length;j++)lanes.push([points[j-1],points[j]]);
     const geometry=coordinates([a.start,...points,b.start]);
-    const path=element('path',{d:geometry,stroke:color,'data-wire':number,
-      class:selectedWire===w?'traced-wire':selectedWire?'group-wire dimmed-wire':'group-wire'});
-    svg.append(path);
+    const traced=selectedWire===w;
+    const layer=traced?overlay:svg;
+    if(traced)layer.append(element('path',{d:geometry,class:'wire-halo'}));
+    const path=element('path',{d:geometry,'data-wire':number,
+      class:category+' '+(traced?'traced-wire':selectedWire?'group-wire dimmed-wire':'group-wire')});
+    layer.append(path);
     if(ducts){
       const index=lab.wires.indexOf(w);
       const hit=element('path',{d:geometry,class:'wire-hit','data-trace-id':index});
@@ -518,18 +530,18 @@ function drawWires(){
         byId('wireTrace').value=value;
         setTrace(value);
       };
-      svg.append(hit);
+      layer.append(hit);
       if(byId('wireNumbers').checked||selectedWire===w){
         for(const {start,exit} of [a,b]){
           const dx=Math.sign(exit.x-start.x),dy=Math.sign(exit.y-start.y);
           const tag=element('text',{x:start.x+dx*13+4,y:start.y+dy*13-2,class:'wire-identifier'});
           tag.textContent=number;
-          svg.append(tag);
+          layer.append(tag);
         }
       }
     }
     if(selectedWire===w)for(const {start} of [a,b]){
-      svg.append(element('circle',{cx:start.x,cy:start.y,r:4,fill:color,class:'wire-endpoint'}));
+      layer.append(element('circle',{cx:start.x,cy:start.y,r:4,class:'wire-endpoint '+category}));
     }
     if(!ducts&&points&&byId('wireNumbers').checked){
       let longest=-1, anchor;
@@ -541,13 +553,15 @@ function drawWires(){
       if(anchor){
         const tag=element('text',{x:anchor.x+3,y:anchor.y-3,class:'wire-identifier'});
         tag.textContent=number;
-        svg.append(tag);
+        layer.append(tag);
       }
     }
   }
+  svg.append(overlay);
 }
 function listWires(){
   selectedWire=null;
+  byId('traceStatus').hidden=true;
   const list=byId('wireList');
   const trace=byId('wireTrace');
   list.replaceChildren();
@@ -569,6 +583,12 @@ function listWires(){
 }
 function setTrace(value){
   selectedWire=value===''?null:lab.wires[Number(value)];
+  const status=byId('traceStatus');
+  status.hidden=!selectedWire;
+  if(selectedWire){
+    status.className='trace-status wire-'+wireCategory(selectedWire);
+    status.textContent='W'+(Number(value)+1)+' · '+selectedWire.a+' → '+selectedWire.b;
+  }
   if(selectedWire&&byId('devices').classList.contains('door-closed'))byId('cabinetDoor').click();
   drawWires();
 }
