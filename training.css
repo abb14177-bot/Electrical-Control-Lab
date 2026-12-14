@@ -83,3 +83,57 @@ summary { cursor: pointer; }
 .armature-indicator::before { content: ''; display: block; width: 10px; height: 9px; margin: 1px; background: #c9dde3; transition: transform 140ms ease; }
 .card[data-on=true] .armature-indicator::before { background: #76e4ad; transform: translateX(-15px); }
 @media (prefers-reduced-motion: reduce) { .armature-indicator::before { transition: none; } }
+
+/* Starter machines share a mounting plate and DIN rails. */
+#devices.motor-cabinet {
+  background: #334851;
+  border: 2px solid #768d96;
+  border-radius: 8px;
+  padding: 8px;
+}
+.motor-cabinet .mounting-plate {
+  background: repeating-linear-gradient(0deg,#9ba8ac 0 115px,#65777f 115px 121px,#bbc6c9 121px 128px,#778990 128px 133px);
+  color: #132630;
+}
+.motor-cabinet .door-panel { background: linear-gradient(110deg,#bcc8cb,#86979e); color: #132630; }
+.motor-cabinet .card { background: none; border-color: transparent; padding: 3px; }
+.motor-cabinet .card h2 { font-size: clamp(10px,2.7vw,14px); margin-bottom: 4px; }
+.motor-cabinet .card[data-on=true] { box-shadow: inset 0 0 0 2px #27805e; border-radius: 4px; }
+.motor-cabinet .mounting-plate .cabinet-zone { grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; }
+.motor-cabinet [data-device=QF1] { order: -6; }
+.motor-cabinet [data-device=QF2] { order: -5; }
+.motor-cabinet [data-device=FU1] { order: -4; }
+.motor-cabinet [data-device=KF], .motor-cabinet [data-device=KM] { order: -3; }
+.motor-cabinet [data-device=KR], .motor-cabinet [data-device=KY] { order: -2; }
+.motor-cabinet .terminal-strip { order: 1; grid-column: 1 / -1; border: 1px solid #75868a; background: #c4d0d3; }
+.motor-cabinet .terminal-strip .pins { gap: 1px; }
+.motor-cabinet .terminal-strip .pin { display: grid; min-width: 0; width: 14%; padding: 1px; background: #344d56; }
+.motor-cabinet .terminal-strip img { height: 30px; background: #d3dddf; border-radius: 2px; }
+.motor-cabinet .door-panel .cabinet-zone { grid-template-columns: repeat(auto-fit,minmax(min(100%,80px),1fr)); }
+.component-photo { position: relative; width: min(100%,105px); margin: 0 auto; }
+.card .component-photo img { position: absolute; clip-path: inset(var(--photo-clip,0)); height: auto; object-fit: fill; pointer-events: none; }
+.card .component-photo > img:first-child { height: var(--component-height,100%); }
+.card .component-photo > .closed-component-face { inset: 0; display: none; width: 100%; height: 100%; object-fit: contain; }
+.card .component-photo > .physical-pin {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #efeeeea0;
+  background: #17242a90;
+  color: transparent;
+  border-radius: 50%;
+  z-index: 3;
+}
+.card .component-photo > .physical-pin:hover,
+.card .component-photo > .physical-pin:focus-visible { color: white; background: #132630; width: auto; min-width: 20px; padding: 0 2px; }
+.door-closed .component-photo > .physical-pin { display: none; }
+.door-closed .door-panel .component-photo > img:first-child { visibility: hidden; }
+.door-closed .door-panel .component-photo > .closed-component-face { display: block; }
+.motor-cabinet .device-actions button, .motor-cabinet .pins .pin { min-height: 25px; padding: 2px 4px; font-size: 10px; }
+.motor-cabinet .motor-outside { background: #b4c2c7; }
+#cables { z-index: 2; }
+.card .component-photo > .closed-component-face { clip-path: none; }

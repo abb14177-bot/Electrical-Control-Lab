@@ -103,6 +103,7 @@ const deviceControls={QF1:['power'],QF2:['control'],SB0:['stop'],SBF:['startForw
 for(const d of lab.devices){
   const card=document.createElement('article');
   card.className='card';
+  card.dataset.device=d.id;
   const title=document.createElement('h2');
   title.textContent=d.id+' · '+d.label;
   card.append(title);
@@ -134,6 +135,7 @@ for(const d of lab.devices){
     buttons.append(button);
   }
   card.append(buttons);
+  if(!controlLab&&d.id==='X1')card.classList.add('terminal-strip');
   if(controlLab){
     byId('devices').append(card);
   } else {
@@ -154,15 +156,57 @@ fetch(catalogURL).then(r=>r.json()).then(({devices})=>{
   for(const d of lab.devices){
     const image=devices.find(item=>item.id===d.photo);
     if(!image?.photo)continue;
+    const card=cards.get(d.id);
     const photo=new Image();
     photo.alt=image.referenceOnly?'صورة مرجعية · '+image.model:'';
-    photo.loading='lazy';
-    photo.onerror=()=>photo.remove();
-    photo.src=new URL(image.photo,catalogURL).href;
-    const card=cards.get(d.id);
     const glyph=card.querySelector('.training-symbol');
-    if(glyph)photo.addEventListener('load',()=>glyph.remove(),{once:true});
-    card.insertBefore(photo,card.querySelector('.pins'));
+    const pins=card.querySelector('.pins');
+    if(!controlLab&&image.crop&&Object.keys(image.hotspots||{}).length){
+      const frame=document.createElement('div');
+      frame.className='component-photo';
+      const [x,y,w,h]=image.crop;
+      frame.style.aspectRatio=w+' / '+h;
+      frame.style.setProperty('--photo-clip',`${y*100}% ${(1-x-w)*100}% ${(1-y-h)*100}% ${x*100}%`);
+      frame.style.setProperty('--component-height',100/h+'%');
+      Object.assign(photo.style,{left:-x*100/w+'%',top:-y*100/h+'%',width:100/w+'%',height:100/h+'%'});
+      frame.append(photo);
+      if(image.frontPhoto){
+        const face=new Image();
+        face.className='closed-component-face';
+        face.alt='';
+        face.src=new URL(image.frontPhoto,catalogURL).href;
+        frame.append(face);
+      }
+      photo.onload=()=>{
+        card.insertBefore(frame,pins);
+        for(const pin of d.pins){
+          const catalogPin=Object.keys(image.aliases||{}).find(key=>image.aliases[key]===pin)||pin;
+          const point=image.hotspots[catalogPin];
+          if(!point)continue;
+          const terminal=terminals.get(d.id+'.'+pin);
+          terminal.classList.add('physical-pin');
+          terminal.style.left=(point[0]-x)*100/w+'%';
+          terminal.style.top=(point[1]-y)*100/h+'%';
+          terminal.title=terminal.getAttribute('aria-label');
+          frame.append(terminal);
+        }
+        pins.hidden=!pins.children.length;
+        drawWires();
+      };
+    } else if(!controlLab&&d.id==='X1'){
+      for(const terminal of pins.children){
+        const housing=new Image();
+        housing.alt='';
+        housing.src=new URL(image.photo,catalogURL).href;
+        terminal.prepend(housing);
+      }
+    } else {
+      photo.onerror=()=>photo.remove();
+      if(glyph)photo.addEventListener('load',()=>glyph.remove(),{once:true});
+      card.insertBefore(photo,pins);
+    }
+    if(d.id!=='X1'||controlLab)photo.src=new URL(image.photo,catalogURL).href;
+
   }
 }).catch(()=>{});
 
