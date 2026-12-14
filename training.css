@@ -138,6 +138,6 @@ summary { cursor: pointer; }
 #cables { z-index: 2; }
 .card .component-photo > .closed-component-face { clip-path: none; }
 #wireTrace { max-width: min(100%, 220px); }
-#cables .group-wire { opacity: .48; stroke-width: 1.6; }
+#cables .group-wire { opacity: .76; stroke-width: 1.75; }
 #cables .traced-wire { opacity: 1; stroke-width: 3; }
 #cables .wire-endpoint { stroke: #f1f8f9; stroke-width: 1; }
