@@ -19,6 +19,7 @@ byId('circuitChoice').value='training.html?c='+kind;
 byId('circuitChoice').onchange=e=>{location.href=e.target.value};
 byId('startForward').textContent=reversing?'START FWD':'START';
 byId('startReverse').hidden=!reversing;
+if(reversing)byId('wiringNote').textContent='أسلاك القدرة والكنترول تمر في مجارٍ منفصلة. المس سلكًا لإبرازه، أو المسه مرة أخرى للعودة إلى العرض الكامل.';
 if(kind==='star')byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
 
 Schematic.draw(byId('schematic'),kind,locateSchematicPin);
@@ -72,6 +73,7 @@ let doorPanel, mountingPlate;
 if(!controlLab){
   const cabinet=byId('devices');
   cabinet.classList.add('motor-cabinet');
+  if(reversing)cabinet.classList.add('duct-cabinet');
   function zone(name,style){
     const section=document.createElement('section');
     section.className=style;
@@ -418,7 +420,7 @@ function drawWires(){
   svg.replaceChildren();
   if(byId('devices').classList.contains('door-closed'))return;
   const chosen=byId('wiringFilter').value;
-  const wires=selectedWire?[selectedWire]:lab.wires.filter(w=>chosen==='all'||w.group===chosen);
+  const wires=lab.wires.filter(w=>w===selectedWire||((reversing||!selectedWire)&&(chosen==='all'||w.group===chosen)));
   if(!wires.length)return;
   const box=svg.getBoundingClientRect();
   const relative=r=>({left:r.left-box.left,right:r.right-box.left,
@@ -452,6 +454,33 @@ function drawWires(){
   function coordinates(points){
     return points.map(({x,y},i)=>(i?'L':'M')+x+' '+y).join(' ');
   }
+  let ducts;
+  if(reversing){
+    const plate=relative(byId('devices').querySelector('.mounting-plate').getBoundingClientRect());
+    const right=plate.right-12, left=plate.left+12;
+    const rows=[['QF1','QF2','FU1'],['KF','KR','FR1'],['X1']]
+      .map(ids=>ids.map(id=>relative(cards.get(id).getBoundingClientRect())));
+    const yBefore=Math.min(...rows[0].map(r=>r.top))-12;
+    const yAfter=Math.max(...rows.at(-1).map(r=>r.bottom))+13;
+    const channels=[yBefore,yAfter];
+    for(let i=1;i<rows.length;i++){
+      channels.push((Math.max(...rows[i-1].map(r=>r.bottom))+Math.min(...rows[i].map(r=>r.top)))/2);
+    }
+    ducts={left,right,channels,yBefore,yAfter};
+    function duct(x,y,w,h,group){
+      svg.append(element('rect',{x,y,width:w,height:h,rx:3,class:'cable-duct '+group}));
+      const horizontal=w>h;
+      const slots=[];
+      for(let offset=7;offset<(horizontal?w:h)-4;offset+=8){
+        slots.push(horizontal?`M${x+offset} ${y+2} v2 M${x+offset} ${y+h-4} v2`:
+          `M${x+2} ${y+offset} h2 M${x+w-4} ${y+offset} h2`);
+      }
+      svg.append(element('path',{d:slots.join(' '),class:'duct-slots'}));
+    }
+    channels.forEach(y=>duct(left-8,y-7,right-left+16,14,'cross-duct'));
+    duct(left-8,yBefore-7,16,yAfter-yBefore+14,'power-duct');
+    duct(right-8,yBefore-7,16,yAfter-yBefore+14,'control-duct');
+  }
   const lanes=[];
   for(const [i,w] of wires.entries()){
     const a=point(w.a),b=point(w.b);
@@ -459,7 +488,14 @@ function drawWires(){
       w.group==='power'?'#5b3822':'#9e372d';
     const number='W'+(lab.wires.indexOf(w)+1);
     let points;
-    if(obstacles.length){
+    if(ducts){
+      const x=(w.group==='power'?ducts.left:ducts.right)+((lab.wires.indexOf(w)%7)-3)*1.7;
+      const nearest=y=>ducts.channels.reduce((best,item)=>Math.abs(item-y)<Math.abs(best-y)?item:best);
+      const first={x,y:nearest(a.exit.y)},last={x,y:nearest(b.exit.y)};
+      const entry=WireRouting.route(a.exit,first,obstacles,lanes);
+      const exit=WireRouting.route(last,b.exit,obstacles,lanes);
+      points=entry&&exit?[...entry,...exit]:WireRouting.route(a.exit,b.exit,obstacles,lanes);
+    }else if(obstacles.length){
       points=WireRouting.route(a.exit,b.exit,obstacles,lanes);
     }else{
       const lane=(a.exit.y+b.exit.y)/2+(i%7-3)*3;
@@ -472,12 +508,30 @@ function drawWires(){
     for(let j=1;j<points.length;j++)lanes.push([points[j-1],points[j]]);
     const geometry=coordinates([a.start,...points,b.start]);
     const path=element('path',{d:geometry,stroke:color,'data-wire':number,
-      class:selectedWire?'traced-wire':'group-wire'});
+      class:selectedWire===w?'traced-wire':selectedWire?'group-wire dimmed-wire':'group-wire'});
     svg.append(path);
-    if(selectedWire)for(const {start} of [a,b]){
+    if(ducts){
+      const index=lab.wires.indexOf(w);
+      const hit=element('path',{d:geometry,class:'wire-hit','data-trace-id':index});
+      hit.onclick=()=>{
+        const value=selectedWire===w?'':String(index);
+        byId('wireTrace').value=value;
+        setTrace(value);
+      };
+      svg.append(hit);
+      if(byId('wireNumbers').checked||selectedWire===w){
+        for(const {start,exit} of [a,b]){
+          const dx=Math.sign(exit.x-start.x),dy=Math.sign(exit.y-start.y);
+          const tag=element('text',{x:start.x+dx*13+4,y:start.y+dy*13-2,class:'wire-identifier'});
+          tag.textContent=number;
+          svg.append(tag);
+        }
+      }
+    }
+    if(selectedWire===w)for(const {start} of [a,b]){
       svg.append(element('circle',{cx:start.x,cy:start.y,r:4,fill:color,class:'wire-endpoint'}));
     }
-    if(points&&byId('wireNumbers').checked){
+    if(!ducts&&points&&byId('wireNumbers').checked){
       let longest=-1, anchor;
       for(let j=1;j<points.length;j++){
         const first=points[j-1],second=points[j];

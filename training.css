@@ -141,3 +141,15 @@ summary { cursor: pointer; }
 #cables .group-wire { opacity: .76; stroke-width: 1.75; }
 #cables .traced-wire { opacity: 1; stroke-width: 3; }
 #cables .wire-endpoint { stroke: #f1f8f9; stroke-width: 1; }
+/* Leave a physical gutter for the vertical channels and a gap between DIN rows. */
+.duct-cabinet .mounting-plate { padding-inline: 24px; padding-block-end: 25px; }
+.duct-cabinet .mounting-plate .cabinet-zone { row-gap: 24px; }
+#cables .cable-duct { fill: #435a6460; stroke: #5d717c; stroke-width: 1; }
+#cables .power-duct { fill: #8a694574; }
+#cables .control-duct { fill: #97696465; }
+#cables .duct-slots { stroke: #ebf1ee; opacity: .55; stroke-width: 1; }
+#cables .dimmed-wire { opacity: .17; }
+#cables .wire-hit { stroke: transparent; stroke-width: 10; pointer-events: stroke; opacity: 1; cursor: pointer; }
+#cables .wire-identifier { pointer-events: none; }
+.duct-cabinet .component-photo > .physical-pin, .duct-cabinet .pins .pin { z-index: 4; }
+.duct-cabinet .device-actions button { z-index: 4; }
