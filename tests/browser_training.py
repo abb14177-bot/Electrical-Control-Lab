@@ -78,6 +78,16 @@ def check(browser,device):
         expect(page.locator('[data-feedback]')).to_contain_text('تم التحقق من الإصلاح')
         page.goto(BASE+'training.html?c=reverse',wait_until='domcontentloaded')
         assert page.locator('#cables [data-wire]').count()==page.locator('#wireList li').count()
+        l3=page.locator('#cables [data-from="X1.L3"][data-to="QF1.5L3"]')
+        assert l3.evaluate("""path => {
+          const terminal = document.querySelector('[data-node="X1.L3"]').getBoundingClientRect();
+          const svg = path.ownerSVGElement.getBoundingClientRect();
+          const center = path.getPointAtLength(0);
+          const aboveTerminal = path.getPointAtLength(terminal.height / 2 + 4);
+          return Math.abs(center.x + svg.left - (terminal.left + terminal.width / 2)) < 1
+            && Math.abs(center.x - aboveTerminal.x) < 1
+            && aboveTerminal.y + svg.top < terminal.top;
+        }""")
         earth_trace=page.locator('#wireTrace option').filter(has_text='X1.PE → M1.PE')
         page.locator('#wireTrace').select_option(earth_trace.get_attribute('value'))
         expect(page.locator(term('X1.PE'))).to_have_attribute('data-wire-end','earth')

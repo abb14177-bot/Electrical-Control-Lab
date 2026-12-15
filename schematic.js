@@ -52,7 +52,7 @@ const Schematic = (() => {
     }
     columns.forEach((x,i)=>{
       pin(x,28,phase[i],'X1.'+phase[i]);
-      path(`M${x} 35 V66 M${x} 94 V134`);
+      path(`M${x} 35 V66`);
     });
     poles(columns,80,'QF1',true);
 
@@ -60,17 +60,17 @@ const Schematic = (() => {
       const left=[85,145,205],right=[300,360,420];
       columns.forEach((x,i)=>{
         const lane=125+i*12;
-        path(`M${x} 110 V${lane} H${left[i]} V176 M${x} ${lane} H${right[i]} V176`);
+        path(`M${x} 94 V${lane} H${left[i]} V176 M${x} ${lane} H${right[i]} V176`);
         path(`M${left[i]} 204 V${242+i*12} H${x} V302`);
         const destination=columns[2-i];
         path(`M${right[i]} 204 V${280+i*10} H${destination} V302`);
         dot(x,lane);dot(destination,280+i*10);
       });
       poles(left,190,'KF');poles(right,190,'KR');
-      label(520,262,'KR → FR1: L3 / L2 / L1','pin-label');
-      label(520,277,'Interlock KF ↔ KR','pin-label');
+      label(520,262,'Interlock KF ↔ KR','pin-label');
+      label(310,501,'L3 → QF1 → KR 5L3 / 6T3 → FR1 1L1 → M1 U1');
     } else {
-      columns.forEach(x=>path(`M${x} 134 V176 M${x} 204 V302`));
+      columns.forEach(x=>path(`M${x} 94 V176 M${x} 204 V302`));
       poles(columns,190,star?'KM':'KM1');
     }
     columns.forEach((x,i)=>{

@@ -452,10 +452,19 @@ function drawWires(){
     covers.set(frame,{left:r.left-4,right:r.right+4,top:r.top-4,bottom:r.bottom+4});
   }
   const obstacles=[...covers.values()];
+  const supplyStrip=reversing?relative(cards.get('X1').querySelector('.pins').getBoundingClientRect()):null;
+  if(supplyStrip){
+    supplyStrip.top-=8;
+    supplyStrip.bottom+=8;
+    obstacles.push(supplyStrip);
+  }
   function point(name){
     const terminal=terminals.get(name);
     const r=relative(terminal.getBoundingClientRect());
     const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+    if(supplyStrip&&name.startsWith('X1.')){
+      return {start:{x,y},exit:{x,y:name==='X1.PE'?supplyStrip.bottom:supplyStrip.top}};
+    }
     const cover=covers.get(terminal.closest('.component-photo'));
     if(!cover)return {start:{x,y},exit:{x,y}};
     const exits=[
