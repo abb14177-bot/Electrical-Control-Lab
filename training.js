@@ -20,7 +20,7 @@ byId('circuitChoice').onchange=e=>{location.href=e.target.value};
 byId('startForward').textContent=reversing?'START FWD':'START';
 byId('startReverse').hidden=!reversing;
 byId('wireLegend').hidden=Boolean(controlLab);
-if(reversing)byId('wiringNote').textContent='أسلاك القدرة والكنترول تمر في مجارٍ منفصلة. المس سلكًا لإبرازه، أو المسه مرة أخرى للعودة إلى العرض الكامل.';
+if(reversing)byId('wiringNote').textContent='المس سلكًا لتتبّعه، أو المس مسماره للقياس. اضغط «عرض كل المسارات» لإلغاء التتبّع.';
 if(kind==='star')byId('wiringNote').textContent='المحرك في هذا التمرين 400 Δ / 690 Y. يبدأ على نجمة ثم ينتقل إلى مثلث بعد فترة فصل.';
 
 Schematic.draw(byId('schematic'),kind,locateSchematicPin);
@@ -155,47 +155,57 @@ for(const d of lab.devices){
   cards.set(d.id,card);
 }
 const catalogURL=new URL('devices/catalog.json',document.baseURI);
-fetch(catalogURL).then(r=>r.json()).then(({devices})=>{
+function mountTerminalPhoto(image,device,card,pins){
+  const frame=document.createElement('div');
+  frame.className='component-photo';
+  frame.hidden=true;
+  const [x,y,w,h]=image.crop;
+  frame.style.aspectRatio=w+' / '+h;
+  frame.style.setProperty('--photo-clip',`${y*100}% ${(1-x-w)*100}% ${(1-y-h)*100}% ${x*100}%`);
+  frame.style.setProperty('--component-height',100/h+'%');
+  const photo=new Image();
+  photo.alt=image.model||'';
+  Object.assign(photo.style,{left:-x*100/w+'%',top:-y*100/h+'%',width:100/w+'%',height:100/h+'%'});
+  frame.append(photo);
+  if(image.frontPhoto){
+    const face=new Image();
+    face.className='closed-component-face';
+    face.alt='';
+    face.src=new URL(image.frontPhoto,catalogURL).href;
+    frame.append(face);
+  }
+  card.insertBefore(frame,pins);
+  photo.onload=()=>{
+    for(const [label,point] of Object.entries(image.hotspots)){
+      const terminal=terminals.get(device.id+'.'+(image.aliases?.[label]||label));
+      if(!terminal)continue;
+      terminal.classList.add('physical-pin');
+      terminal.style.left=(point[0]-x)*100/w+'%';
+      terminal.style.top=(point[1]-y)*100/h+'%';
+      terminal.title=terminal.getAttribute('aria-label');
+      frame.append(terminal);
+    }
+    frame.hidden=false;
+    pins.hidden=!pins.children.length;
+    scheduleWires();
+  };
+  photo.src=new URL(image.photo,catalogURL).href;
+}
+fetch(catalogURL,{cache:'no-cache'}).then(r=>r.json()).then(({devices})=>{
   for(const d of lab.devices){
     const image=devices.find(item=>item.id===d.photo);
     if(!image?.photo)continue;
     const card=cards.get(d.id);
-    const photo=new Image();
-    photo.alt=image.referenceOnly?'صورة مرجعية · '+image.model:'';
-    const glyph=card.querySelector('.training-symbol');
     const pins=card.querySelector('.pins');
     if(!controlLab&&image.crop&&Object.keys(image.hotspots||{}).length){
-      const frame=document.createElement('div');
-      frame.className='component-photo';
-      const [x,y,w,h]=image.crop;
-      frame.style.aspectRatio=w+' / '+h;
-      frame.style.setProperty('--photo-clip',`${y*100}% ${(1-x-w)*100}% ${(1-y-h)*100}% ${x*100}%`);
-      frame.style.setProperty('--component-height',100/h+'%');
-      Object.assign(photo.style,{left:-x*100/w+'%',top:-y*100/h+'%',width:100/w+'%',height:100/h+'%'});
-      frame.append(photo);
-      if(image.frontPhoto){
-        const face=new Image();
-        face.className='closed-component-face';
-        face.alt='';
-        face.src=new URL(image.frontPhoto,catalogURL).href;
-        frame.append(face);
+      if(image.separateMount){
+        const adapter=image.separateMount;
+        mountTerminalPhoto(adapter,d,card,pins);
+        const hotspots=Object.fromEntries(Object.entries(image.hotspots).filter(([pin])=>!adapter.hotspots[pin]));
+        mountTerminalPhoto({...image,crop:adapter.bodyCrop,hotspots},d,card,pins);
+      } else {
+        mountTerminalPhoto(image,d,card,pins);
       }
-      photo.onload=()=>{
-        card.insertBefore(frame,pins);
-        for(const pin of d.pins){
-          const catalogPin=Object.keys(image.aliases||{}).find(key=>image.aliases[key]===pin)||pin;
-          const point=image.hotspots[catalogPin];
-          if(!point)continue;
-          const terminal=terminals.get(d.id+'.'+pin);
-          terminal.classList.add('physical-pin');
-          terminal.style.left=(point[0]-x)*100/w+'%';
-          terminal.style.top=(point[1]-y)*100/h+'%';
-          terminal.title=terminal.getAttribute('aria-label');
-          frame.append(terminal);
-        }
-        pins.hidden=!pins.children.length;
-        scheduleWires();
-      };
     } else if(!controlLab&&d.id==='X1'){
       for(const terminal of pins.children){
         const housing=new Image();
@@ -204,12 +214,14 @@ fetch(catalogURL).then(r=>r.json()).then(({devices})=>{
         terminal.prepend(housing);
       }
     } else {
+      const photo=new Image();
+      const glyph=card.querySelector('.training-symbol');
+      photo.alt=image.referenceOnly?'صورة مرجعية · '+image.model:'';
       photo.onerror=()=>photo.remove();
       if(glyph)photo.addEventListener('load',()=>glyph.remove(),{once:true});
       card.insertBefore(photo,pins);
+      photo.src=new URL(image.photo,catalogURL).href;
     }
-    if(d.id!=='X1'||controlLab)photo.src=new URL(image.photo,catalogURL).href;
-
   }
 }).catch(()=>{});
 
@@ -424,9 +436,10 @@ function wireCategory(wire){
 function drawWires(){
   const svg=byId('cables');
   svg.replaceChildren();
+  for(const terminal of terminals.values())delete terminal.dataset.wireEnd;
   if(byId('devices').classList.contains('door-closed'))return;
   const chosen=byId('wiringFilter').value;
-  const wires=lab.wires.filter(w=>w===selectedWire||((reversing||!selectedWire)&&(chosen==='all'||w.group===chosen)));
+  const wires=lab.wires.filter(w=>w===selectedWire||chosen==='all'||w.group===chosen);
   const overlay=document.createDocumentFragment();
   if(!wires.length)return;
   const box=svg.getBoundingClientRect();
@@ -434,6 +447,7 @@ function drawWires(){
     top:r.top-box.top,bottom:r.bottom-box.top});
   const covers=new Map();
   for(const frame of byId('devices').querySelectorAll('.component-photo')){
+    if(frame.hidden)continue;
     const r=relative(frame.getBoundingClientRect());
     covers.set(frame,{left:r.left-4,right:r.right+4,top:r.top-4,bottom:r.bottom+4});
   }
@@ -450,7 +464,9 @@ function drawWires(){
       {x:cover.left,y,distance:x-cover.left},
       {x:cover.right,y,distance:cover.right-x}
     ];
-    const edge=exits.reduce((nearest,item)=>item.distance<nearest.distance?item:nearest);
+    exits.sort((a,b)=>a.distance-b.distance);
+    const edge=exits.find(item=>!obstacles.some(r=>r!==cover&&
+      item.x>r.left&&item.x<r.right&&item.y>r.top&&item.y<r.bottom))||exits[0];
     return {start:{x,y},exit:{x:edge.x,y:edge.y}};
   }
   function element(type,attributes){
@@ -501,9 +517,9 @@ function drawWires(){
       const entry=WireRouting.route(a.exit,first,obstacles,lanes);
       const exit=WireRouting.route(last,b.exit,obstacles,lanes);
       // Nearby devices can share their cross duct without detouring through the side gutter.
-      points=first.y===last.y&&Math.abs(a.exit.x-b.exit.x)<box.width*.45
-        ? WireRouting.route(a.exit,b.exit,obstacles,lanes)
-        : entry&&exit?[...entry,...exit]:WireRouting.route(a.exit,b.exit,obstacles,lanes);
+      const local=first.y===last.y&&Math.abs(a.exit.x-b.exit.x)<box.width*.45;
+      points=local?WireRouting.route(a.exit,b.exit,obstacles,lanes):
+        entry&&exit?[...entry,...exit]:WireRouting.route(a.exit,b.exit,obstacles,lanes);
     }else if(obstacles.length){
       points=WireRouting.route(a.exit,b.exit,obstacles,lanes);
     }else{
@@ -519,7 +535,7 @@ function drawWires(){
     const traced=selectedWire===w;
     const layer=traced?overlay:svg;
     if(traced)layer.append(element('path',{d:geometry,class:'wire-halo'}));
-    const path=element('path',{d:geometry,'data-wire':number,
+    const path=element('path',{d:geometry,'data-wire':number,'data-from':w.a,'data-to':w.b,
       class:category+' '+(traced?'traced-wire':selectedWire?'group-wire dimmed-wire':'group-wire')});
     layer.append(path);
     if(ducts){
@@ -540,8 +556,11 @@ function drawWires(){
         }
       }
     }
-    if(selectedWire===w)for(const {start} of [a,b]){
-      layer.append(element('circle',{cx:start.x,cy:start.y,r:4,class:'wire-endpoint '+category}));
+    if(traced){
+      for(const endpoint of [w.a,w.b])terminals.get(endpoint).dataset.wireEnd=wireCategory(w);
+      for(const {start} of [a,b]){
+        layer.append(element('circle',{cx:start.x,cy:start.y,r:4,class:'wire-endpoint '+category}));
+      }
     }
     if(!ducts&&points&&byId('wireNumbers').checked){
       let longest=-1, anchor;
@@ -562,6 +581,7 @@ function drawWires(){
 function listWires(){
   selectedWire=null;
   byId('traceStatus').hidden=true;
+  byId('clearTrace').hidden=true;
   const list=byId('wireList');
   const trace=byId('wireTrace');
   list.replaceChildren();
@@ -585,6 +605,7 @@ function setTrace(value){
   selectedWire=value===''?null:lab.wires[Number(value)];
   const status=byId('traceStatus');
   status.hidden=!selectedWire;
+  byId('clearTrace').hidden=!selectedWire;
   if(selectedWire){
     status.className='trace-status wire-'+wireCategory(selectedWire);
     status.textContent='W'+(Number(value)+1)+' · '+selectedWire.a+' → '+selectedWire.b;
@@ -593,6 +614,10 @@ function setTrace(value){
   drawWires();
 }
 byId('wireTrace').onchange=event=>setTrace(event.target.value);
+byId('clearTrace').onclick=()=>{
+  byId('wiringFilter').value='all';
+  listWires();
+};
 byId('wiringFilter').onchange=listWires;
 byId('wireNumbers').onchange=drawWires;
 let wireFrame=0;

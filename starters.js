@@ -19,8 +19,8 @@ const Starters = (() => {
     }
     function wire(a,b,group='control',fault) { wires.push({a,b,group,fault}); }
     function contact(a,b,enabled) { components.push({a,b,enabled,r:0}); }
-    function coil(id,key,fault) {
-      components.push({a:id+'.A1',b:id+'.A2',enabled:s=>!Faults.active(s,fault),r:3200,key});
+    function coil(id,key,fault,input='A1') {
+      components.push({a:id+'.'+input,b:id+'.A2',enabled:s=>!Faults.active(s,fault),r:3200,key});
       wire(id+'.A2','X1.N');
     }
     function poles(id,key) {
@@ -89,10 +89,11 @@ const Starters = (() => {
       contactor('star','نجمة');
       contactor('delta','مثلث');
       start('SB1','START','main','KM','FR1.96');
-      device('KT','مؤقت نجمة–مثلث',['A1','A2','15','18','28'],'KT');
-      coil('KT','timer','timerCoil');
+      // RE22R1QMQ uses A3–A2 at 230 V. A1 is the alternate 400 V input.
+      device('KT','مؤقت نجمة–مثلث',['A1','A2','A3','15','18','28'],'KT');
+      coil('KT','timer','timerCoil','A3');
       wire('SB1.4','KM.A1');
-      wire('KM.A1','KT.A1'); wire('KM.A1','KT.15');
+      wire('KM.A1','KT.A3'); wire('KM.A1','KT.15');
       contact('KT.15','KT.18',s=>s.on.timer&&(s.elapsed<3000||Faults.active(s,'timerStuck')));
       contact('KT.15','KT.28',s=>s.on.timer&&s.elapsed>=3100&&!Faults.active(s,'timerStuck')&&!Faults.active(s,'timerOutput'));
       wire('KT.18','KD.21'); wire('KD.22','KY.A1');
@@ -169,7 +170,7 @@ const Starters = (() => {
       overloadContact:'فتح تلامس FR1 ‏95–96',hold:'فتح تلامس التثبيت 13–14',
       pole:reversing?'قطب مفتوح في KR':'قطب مفتوح في KD',
       ...reversing?{reverseCoil:'ملف KR مفتوح',reverseStart:'تلامس START REV مفتوح',interlock:'تلامس KF ‏21–22 مفتوح'}:
-        {timerCoil:'ملف المؤقت مفتوح',timerStuck:'بقاء المؤقت على نجمة',timerOutput:'خرج المثلث في المؤقت مفتوح',starCoil:'ملف KY مفتوح',deltaCoil:'ملف KD مفتوح',interlock:'تلامس KY ‏21–22 مفتوح'}
+        {timerCoil:'انقطاع داخلي في تغذية المؤقت',timerStuck:'بقاء المؤقت على نجمة',timerOutput:'خرج المثلث في المؤقت مفتوح',starCoil:'ملف KY مفتوح',deltaCoil:'ملف KD مفتوح',interlock:'تلامس KY ‏21–22 مفتوح'}
     };
     return {devices,wires,faults,settle,inspect};
   }

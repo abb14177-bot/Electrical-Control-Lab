@@ -252,32 +252,32 @@
           0.115
         ],
         "2T1": [
-          0.333,
-          0.829
+          0.351,
+          0.834
         ],
         "4T2": [
-          0.524,
-          0.82
+          0.541,
+          0.825
         ],
         "6T3": [
-          0.729,
-          0.808
+          0.732,
+          0.813
         ],
         "95": [
-          0.661,
-          0.623
+          0.666,
+          0.679
         ],
         "96": [
-          0.803,
-          0.601
+          0.802,
+          0.669
         ],
         "97": [
-          0.335,
-          0.699
+          0.337,
+          0.702
         ],
         "98": [
-          0.501,
-          0.67
+          0.508,
+          0.693
         ]
       },
       "status": "manufacturer product photograph",
@@ -292,6 +292,18 @@
         "1L1": "plug-in pin",
         "3L2": "plug-in pin",
         "5L3": "plug-in pin"
+      },
+      "separateMount": {
+        "model": "LAD7B106",
+        "photoSource": "https://www.se.com/uk/en/product/LAD7B106/",
+        "photo": "https://download.se.com/files?p_Doc_Ref=LAD7B106_Image&p_File_Type=rendition_520_jpg",
+        "crop": [0.13, 0.045, 0.74, 0.46],
+        "bodyCrop": [0.06, 0.22, 0.89, 0.76],
+        "hotspots": {
+          "1L1": [0.409, 0.230],
+          "3L2": [0.575, 0.222],
+          "5L3": [0.740, 0.213]
+        }
       },
       "detailPhoto": "https://download.se.com/files?p_Doc_Ref=LRD08_IoP-Default&p_File_Type=rendition_1500_jpg"
     },
@@ -420,6 +432,7 @@
       "type": "star-delta timing relay",
       "model": "RE22R1QMQ",
       "terminals": [
+        "A3",
         "A1",
         "A2",
         "15",
@@ -428,9 +441,10 @@
       ],
       "photo": "https://download.se.com/files?p_Doc_Ref=PF153319&p_File_Type=rendition_520_jpg",
       "photoSource": "https://www.se.com/uk/en/product/RE22R1QMQ/",
+      "datasheet": "https://download.se.com/files?p_Doc_Ref=EAV76901#page=4",
       "license": "Schneider Electric manufacturer media, externally hosted",
       "hotspots": {},
-      "status": "manufacturer reference photograph for labeled timer terminals"
+      "status": "A3–A2 for 230–240 VAC; A1–A2 for 380–440 VAC (A1 unused here)"
     },
     {
       "id": "PS24",
@@ -449,15 +463,21 @@
     {
       "id": "PLC221",
       "type": "PLC reference",
-      "model": "TM221CE16R",
+      "model": "TM221M16R",
       "terminals": [
-        "I0.0",
-        "M"
+        "+",
+        "−",
+        "I0",
+        "I1",
+        "COM0",
+        "COM1",
+        "Q0"
       ],
-      "photo": "https://download.se.com/files?p_Doc_Ref=PF130224&p_File_Type=rendition_520_jpg",
-      "photoSource": "https://www.se.com/uk/en/product/TM221CE16R/",
+      "photo": "https://download.se.com/files?p_Doc_Ref=PF130235&p_File_Type=rendition_520_jpg",
+      "photoSource": "https://www.se.com/uk/en/product/TM221M16R/",
+      "datasheet": "https://download.se.com/files?p_enDocType=Instruction+sheet&p_Doc_Ref=HRB59602",
       "license": "Schneider Electric manufacturer media, externally hosted",
-      "status": "reference photograph; displayed terminals are virtual circuit designations",
+      "status": "manufacturer reference photograph; labeled terminals below image match selected power and I/O designations",
       "referenceOnly": true
     },
     {

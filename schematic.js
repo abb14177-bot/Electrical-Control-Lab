@@ -51,7 +51,7 @@ const Schematic = (() => {
       label(xs.at(-1)+49,y+4,name);
     }
     columns.forEach((x,i)=>{
-      label(x,28,phase[i]);
+      pin(x,28,phase[i],'X1.'+phase[i]);
       path(`M${x} 35 V66 M${x} 94 V134`);
     });
     poles(columns,80,'QF1',true);
@@ -88,18 +88,22 @@ const Schematic = (() => {
     label(260,443,'M1');
     label(260,465,'3~');
     path('M420 445 H295');
-    label(433,449,'PE');
+    pin(420,432,'PE','X1.PE');
+    pin(305,469,'PE','M1.PE');
     if(!star)return;
-    label(290,512,'U2 / V2 / W2','pin-label');
-    path('M260 481 V495','symbol');
     // The six-pole motor terminals are repeated by designation in these branches.
-    path('M62 536 H94 M125 536 H190 V566 M125 566 H190 M125 596 H190 V566 M62 566 H94 M62 596 H94');
+    path('M62 536 H94 M125 536 H232 V596 M125 566 H232 M125 596 H232 M62 566 H94 M62 596 H94');
+    dot(232,566);
     const ends=['U2','V2','W2'],delta=['V1','W1','U1'];
     for(const [i,end] of ends.entries()){
       const y=536+30*i;
       pin(40,y+4,end,'M1.'+end);
+      pin(84,y+15,numbers[i],'KY.'+numbers[i]);
+      pin(149,y+15,outputs[i],'KY.'+outputs[i]);
       path(`M94 ${y} l29 -10 M329 ${y} H368 M399 ${y} H458 M368 ${y} l29 -10`,'symbol');
       pin(310,y+4,end,'M1.'+end);
+      pin(353,y+15,numbers[i],'KD.'+numbers[i]);
+      pin(429,y+15,outputs[i],'KD.'+outputs[i]);
       pin(480,y+4,delta[i],'M1.'+delta[i]);
     }
     path('M109 520 V606 M383 520 V606','mechanical');
@@ -117,14 +121,17 @@ const Schematic = (() => {
       path(`M${x-17} ${y-10} v20 M${x+17} ${y-10} v20`,'symbol');
       if(nc)path(`M${x-21} ${y+14} l42 -28`,'symbol');
       label(x,y-17,id);
-      const device=id==='STOP'&&kind!=='dol'?'SB0':id==='START'&&kind==='star'?'SB1':id.split(' · ')[0];
-      pin(x-20,y+23,pins[0],device+'.'+pins[0]);
-      pin(x+20,y+23,pins[1],device+'.'+pins[1]);
+      const device=id==='QF1 OF'&&kind!=='dol'?'QF1':
+        id==='STOP'&&kind!=='dol'?'SB0':id==='START'&&kind==='star'?'SB1':id.split(' · ')[0];
+      const labels=kind==='dol'&&id==='STOP'?['1','2']:kind==='dol'&&id==='START'?['3','4']:pins;
+      pin(x-20,y+23,labels[0],device+'.'+pins[0]);
+      pin(x+20,y+23,labels[1],device+'.'+pins[1]);
     }
     function coil(x,y,id) {
       box(x-28,y-12,56,24);
       label(x,y+4,id,'pin-label');
-      pin(x-32,y+25,'A1',id+'.A1');
+      const input=id==='KT'?'A3':'A1';
+      pin(x-32,y+25,input,id+'.'+input);
       pin(x+32,y+25,'A2',id+'.A2');
     }
     function series(y,leftX,rightX,items){
@@ -158,7 +165,11 @@ const Schematic = (() => {
       series(y,end,right,[{x:675,id,shape:'coil'}]);
     }
     start(148,reverse?'SBF':'START',reverse?'KF':star?'KM':'KM1',reverse?'KR':null);
-    if(reverse)start(250,'SBR','KR','KF');
+    if(reverse){
+      dot(left,148);
+      dot(right,148);
+      start(250,'SBR','KR','KF');
+    }
     if(star){
       dot(580,148);
       path('M580 148 V232');
@@ -173,7 +184,7 @@ const Schematic = (() => {
   }
 
   function signals(svg,kind,locate) {
-    const {path,label,box,circle,dot,pin}=sheet(svg,600,kind==='level'?345:270,'مخطط توصيل إشارات 24 فولت',locate);
+    const {path,label,box,circle,dot,pin}=sheet(svg,600,kind==='level'?392:310,'مخطط توصيل إشارات 24 فولت',locate);
     function tag(x,y,title,pins){
       box(x,y,120,65);
       label(x+60,y+31,title);
@@ -186,26 +197,40 @@ const Schematic = (() => {
       box(410,182,42,16);label(431,171,'250 Ω');pin(409,209,'AI+','AI.+');pin(455,209,'AI−','AI.−');
       return;
     }
-    label(45,26,'+24 V');label(555,26,'0 V');
-    path(`M45 35 V${kind==='level'?292:180} M555 35 V${kind==='level'?292:180}`);
+    pin(45,26,'+24 V','PS.+');pin(555,26,'0 V','PS.0V');
+    path(`M45 35 V${kind==='level'?327:218} M555 35 V${kind==='level'?345:247}`);
+    function plcSupply(top){
+      path(`M45 51 H335 V${top} M401 ${top} V51 H555 M476 ${top} V73 H555`);
+      pin(335,top+21,'+','PLC.+');pin(401,top+21,'−','PLC.−');
+      pin(476,top+21,'COM0','PLC.COM0');
+      dot(45,51);dot(555,51);dot(555,73);
+    }
     if(kind==='sensor'){
-      tag(120,75,'B1 · PNP',[[23,'BN'],[60,'BK'],[97,'BU']]);
-      tag(365,75,'PLC',[[23,'I0.0'],[97,'M']]);
-      path('M45 180 H143 V140 M217 140 V166 H555 M180 140 V216 H388 V140 M462 140 V153 H555');
-      dot(555,153);dot(555,166);
+      tag(119,105,'B1 · PNP',[[23,'BN'],[60,'BK'],[97,'BU']]);
+      box(302,105,208,78);label(405,158,'PLC');
+      plcSupply(105);
+      path('M45 218 H142 V170 M216 170 V247 H555 M179 170 V273 H370 V183');
+      pin(370,179,'I0','PLC.I0');
       return;
     }
-    box(310,63,145,162);label(382,87,'PLC');
-    for(const [i,y] of [116,175].entries()){
-      path(`M45 ${y} H158 m34 0 H310 M158 ${y} v-10 M192 ${y} v-10`);
-      label(175,y-19,i?'LSH':'LSL');
-      pin(294,y-7,i?'H':'L','PLC.'+(i?'H':'L'));
-      dot(45,y);
+    box(309,105,201,191);label(419,161,'PLC');
+    plcSupply(105);
+    for(const [i,y] of [173,232].entries()){
+      const id=i?'LSH':'LSL';
+      path(`M45 ${y} H151 M195 ${y} H309`);
+      path(`M151 ${y} l39 -12`,'symbol');
+      circle(151,y,2);circle(195,y,2);dot(45,y);
+      label(173,y-22,id);
+      pin(140,y+22,'COM',id+'.COM');
+      pin(201,y+22,'NO',id+'.NO');
+      pin(329,y+4,'I'+i,'PLC.I'+i);
     }
-    path('M455 116 H555 M382 225 V290 H476 M504 290 H555');
-    pin(473,108,'M','PLC.M');pin(381,215,'Q','PLC.Q');
-    circle(490,290,14);path('M482 282 l16 16 M482 298 l16 -16','symbol');label(490,266,'H1');
-    dot(555,116);
+    path('M45 327 H354 V296 M354 296 V267 H386 M429 267 H459 V296 M459 296 V345 H481 M509 345 H555');
+    path('M386 267 l35 -12','symbol');
+    circle(386,267,2);circle(429,267,2);
+    pin(354,291,'COM1','PLC.COM1');pin(459,291,'Q0','PLC.Q0');
+    circle(495,345,14);path('M487 337 l16 16 M487 353 l16 -16','symbol');label(495,320,'H1');
+    pin(470,372,'+','H1.+');pin(520,372,'−','H1.−');
   }
 
   function draw(container,kind,locate) {

@@ -20,7 +20,7 @@ button:disabled { opacity: .5; cursor: default; }
 output { direction: ltr; background: #d6e6be; color: #18291b; border-radius: 5px; font: 700 21px ui-monospace, monospace; padding: 4px 9px; }
 #reading { flex: 1; text-align: center; }
 #floating { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); right: 10px; z-index: 3; font-size: 15px; pointer-events: none; }
-.cabinet { position: relative; margin-top: 9px; }
+.cabinet { position: relative; margin-top: 9px; -webkit-user-select: none; user-select: none; }
 #devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
 .card { min-width: 0; background: #d5dfe3; color: #172e38; border: 1px solid #8c9ea6; border-radius: 6px; padding: 6px; }
 .card h2 { margin: 0; font-size: 13px; text-align: center; }
@@ -148,21 +148,23 @@ summary { cursor: pointer; }
 #cables .power-duct { fill: #8a694574; }
 #cables .control-duct { fill: #97696465; }
 #cables .duct-slots { stroke: #ebf1ee; opacity: .55; stroke-width: 1; }
-#cables .dimmed-wire { opacity: .17; }
+#cables .dimmed-wire { opacity: .5; }
 #cables .wire-hit { stroke: transparent; stroke-width: 10; pointer-events: stroke; opacity: 1; cursor: pointer; }
 #cables .wire-identifier { pointer-events: none; }
-.duct-cabinet .component-photo > .physical-pin, .duct-cabinet .pins .pin { z-index: 4; }
+.component-photo > .physical-pin, #devices .pins .pin { z-index: 4; }
 .duct-cabinet .device-actions button { z-index: 4; }
 
 /* Same colors in the legend, the numbered trace and the physical wires. */
-.wire-power { --wire-color: #ab610b; }
-.wire-control { --wire-color: #6d38a0; }
-.wire-neutral { --wire-color: #165d9b; }
-.wire-earth { --wire-color: #237647; }
+.wire-power, .pin[data-wire-end=power] { --wire-color: #ab610b; }
+.wire-control, .pin[data-wire-end=control] { --wire-color: #6d38a0; }
+.wire-neutral, .pin[data-wire-end=neutral] { --wire-color: #165d9b; }
+.wire-earth, .pin[data-wire-end=earth] { --wire-color: #237647; }
 .wire-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block: 8px 4px; font-size: 12px; }
 .wire-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .wire-legend span::before { content: ''; width: 16px; height: 4px; border-radius: 2px; background: var(--wire-color); box-shadow: 0 0 0 1px #f2f7f5a0; }
 .trace-status { margin-top: 6px; border-inline-start: 3px solid var(--wire-color); padding: 5px 8px; color: #e1edf1; background: #14232c; overflow-wrap: anywhere; font: 600 12px system-ui; }
+.trace-tools { align-items: baseline; }
+.pin[data-wire-end] { outline: 2px solid var(--wire-color); outline-offset: 1px; }
 .duct-cabinet .mounting-plate { background: linear-gradient(145deg,#b3c0c3,#92a5ab); }
 #cables .power-duct { fill: #bb852c61; stroke: #8c652d; }
 #cables .control-duct { fill: #825fb65a; stroke: #654491; }

@@ -3,32 +3,34 @@ const Controls = (() => {
   const specs = {
     sensor: {
       title:'حساس اقتراب PNP ومدخل PLC',
-      note:'قرّب القطعة ثم أبعدها. الحساس يرسل +24 V إلى I0.0 عند الكشف.',
+      note:'قرّب القطعة ثم أبعدها. الحساس يرسل +24 V إلى I0 عند الكشف. طرف COM0 هو مرجع المداخل.',
       actions:[['target','تقريب القطعة','إبعاد القطعة']],
       devices:[
         ['PS','مصدر 24 V',['+','0V']],['B1','حساس PNP ثلاثي الأسلاك',['BN','BU','BK']],
-        ['PLC','مدخل رقمي',['I0.0','M']]
+        ['PLC','مدخل رقمي',['+','−','COM0','I0']]
       ],
-      wires:[['PS.+','B1.BN'],['PS.0V','B1.BU'],['PS.0V','PLC.M'],['B1.BK','PLC.I0.0','signal']],
+      wires:[['PS.+','B1.BN'],['PS.0V','B1.BU'],['PS.+','PLC.+'],['PS.0V','PLC.−'],
+        ['PS.0V','PLC.COM0'],['B1.BK','PLC.I0','signal']],
       faults:{
-        signal:['قطع سلك الإشارة BK','قرّب القطعة. قِس B1.BK إلى PS.0V ثم PLC.I0.0 إلى PS.0V. ظهور 24 V على BK و0 V على المدخل يحصر القطع بينهما.'],
+        signal:['قطع سلك الإشارة BK','قرّب القطعة. قِس B1.BK إلى PS.0V ثم PLC.I0 إلى PLC.COM0. ظهور 24 V على BK و0 V على المدخل يحصر القطع بينهما.'],
         sensor:['خرج الحساس عالق على OFF','قِس B1.BN إلى B1.BU للتحقق من 24 V. قرّب القطعة وقِس B1.BK إلى PS.0V. بقاء 0 V مع سلامة التغذية يشير إلى خرج الحساس.']
       }
     },
     level: {
       title:'تحكم مستوى خزان بعوامتين',
-      note:'اختر منخفض، وسط، أو ممتلئ. يبدأ طلب التعبئة عند المنخفض ويستمر حتى الممتلئ.',
+      note:'يبدأ طلب التعبئة عند المستوى المنخفض ويستمر حتى الممتلئ. يغذي تلامس الريليه COM1–Q0 مصباح الطلب بجهد 24 V.',
       actions:[['low','مستوى منخفض'],['middle','مستوى وسط'],['high','خزان ممتلئ']],
       devices:[
         ['PS','مصدر 24 V',['+','0V']],['LSL','عوامة الحد الأدنى',['COM','NO']],
-        ['LSH','عوامة الحد الأعلى',['COM','NO']],['PLC','متحكم المستوى',['L','H','M','Q']],
+        ['LSH','عوامة الحد الأعلى',['COM','NO']],['PLC','متحكم المستوى',['+','−','COM0','I0','I1','COM1','Q0']],
         ['H1','مصباح طلب التعبئة',['+','−']]
       ],
-      wires:[['PS.+','LSL.COM'],['PS.+','LSH.COM'],['LSL.NO','PLC.L','lowWire'],['LSH.NO','PLC.H','highWire'],
-        ['PS.0V','PLC.M'],['PLC.Q','H1.+'],['PS.0V','H1.−']],
+      wires:[['PS.+','LSL.COM'],['PS.+','LSH.COM'],['LSL.NO','PLC.I0','lowWire'],['LSH.NO','PLC.I1','highWire'],
+        ['PS.+','PLC.+'],['PS.0V','PLC.−'],['PS.0V','PLC.COM0'],['PS.+','PLC.COM1'],
+        ['PLC.Q0','H1.+'],['PS.0V','H1.−']],
       faults:{
-        lowWire:['قطع إشارة الحد الأدنى','اختر مستوى منخفض. قِس LSL.NO إلى PS.0V ثم PLC.L إلى PS.0V. توقع 24 V عند العوامة و0 V عند المدخل مع السلك المفتوح.'],
-        highWire:['قطع إشارة الحد الأعلى','ابدأ عند المنخفض ثم اختر ممتلئ. قِس LSH.NO وPLC.H نسبة إلى PS.0V. وجود 24 V عند العوامة و0 V عند المدخل يحدد القطع.'],
+        lowWire:['قطع إشارة الحد الأدنى','اختر مستوى منخفض. قِس LSL.NO إلى PS.0V ثم PLC.I0 إلى PLC.COM0. توقع 24 V عند العوامة و0 V عند المدخل مع السلك المفتوح.'],
+        highWire:['قطع إشارة الحد الأعلى','ابدأ عند المنخفض ثم اختر ممتلئ. قِس LSH.NO إلى PS.0V ثم PLC.I1 إلى PLC.COM0. وجود 24 V عند العوامة و0 V عند المدخل يحدد القطع.'],
         lamp:['مصباح التعبئة مفتوح','اختر مستوى منخفض. قِس H1.+ إلى H1.−. وجود 24 V مع انطفاء المصباح يوجه الفحص إليه. بعد العزل تكون مقاومته OL.']
       }
     },
@@ -59,13 +61,13 @@ const Controls = (() => {
     function edges(s) {
       const connections = wires.filter(w=>!Faults.active(s,w.fault)).map(w=>[w.a,w.b,0]);
       if (kind==='sensor') {
-        connections.push(['PLC.I0.0','PLC.M',10000]);
-        if (s.target && !Faults.active(s,'sensor')) connections.push(['B1.BN','B1.BK',0]);
+        connections.push(['PLC.I0','PLC.COM0',10000]);
+        if (!s.isolated && s.target && !Faults.active(s,'sensor')) connections.push(['B1.BN','B1.BK',0]);
       } else if (kind==='level') {
-        connections.push(['PLC.L','PLC.M',10000],['PLC.H','PLC.M',10000]);
+        connections.push(['PLC.I0','PLC.COM0',10000],['PLC.I1','PLC.COM0',10000]);
         if (s.level==='low') connections.push(['LSL.COM','LSL.NO',0]);
         if (s.level==='high') connections.push(['LSH.COM','LSH.NO',0]);
-        connections.push(['PLC.Q',s.filling?'PS.+':'PLC.M',0]);
+        if (!s.isolated && s.filling) connections.push(['PLC.COM1','PLC.Q0',0]);
         if (!Faults.active(s,'lamp')) connections.push(['H1.+','H1.−',2400]);
       } else {
         const shunt=Faults.active(s,'shunt')?100:250;
@@ -81,16 +83,17 @@ const Controls = (() => {
     function settle(s) {
       if (kind!=='level') return s;
       const n=network(s);
-      const input=pin=>(n.voltage('PLC.'+pin,'PLC.M')??0)>18;
-      return {...s,filling:!s.isolated&&!input('H')&&(input('L')||s.filling)};
+      const input=pin=>(n.voltage('PLC.'+pin,'PLC.COM0')??0)>18;
+      const powered=(n.voltage('PLC.+','PLC.−')??0)>18;
+      return {...s,filling:powered&&!input('I1')&&(input('I0')||s.filling)};
     }
     function inspect(s) {
       const n=network(s);
       const input=(pin,ref)=>(n.voltage(pin,ref)??0)>18;
-      const on=kind==='sensor'?input('PLC.I0.0','PLC.M'):
+      const on=kind==='sensor'?input('PLC.+','PLC.−')&&input('PLC.I0','PLC.COM0'):
         kind==='level'&&!Faults.active(s,'lamp')&&input('H1.+','H1.−');
       const signal=kind==='loop'?n.voltage('AI.+','AI.−'):null;
-      const status=kind==='sensor'?'مدخل PLC ‏I0.0 = '+Number(on):
+      const status=kind==='sensor'?'مدخل PLC ‏I0 = '+Number(on):
         kind==='level'?'طلب التعبئة '+(s.filling?'فعّال':'متوقف')+' · المصباح '+(on?'مضاء':'مطفأ'):
         'المدخل التناظري '+(signal===null?'عائم':signal.toFixed(2)+' V');
       return {

@@ -25,6 +25,55 @@ test('forward and reverse swap L1/L3, seal in, and interlock',()=>{
   assert.equal(reverse.inspect(reverse.settle({...cut,power:true})).motion,'STOP');
 });
 
+test('reversing starter phases stay in order on KF and swap only L1/L3 on KR',()=>{
+  const channels=[
+    ['1L1','2T1','U1'],
+    ['3L2','4T2','V1'],
+    ['5L3','6T3','W1']
+  ];
+  for(const [held,id,phases] of [
+    ['forward','KF',['L1','L2','L3']],
+    ['reverse','KR',['L3','L2','L1']]
+  ]){
+    const live=reverse.inspect(reverse.settle(state({held})));
+    for(const [i,[input,output,motor]] of channels.entries()){
+      const source='X1.'+phases[i];
+      assert.equal(live.read('V',source,'FR1.'+input),'0.0 V');
+      assert.equal(live.read('V',source,'FR1.'+output),'0.0 V');
+      assert.equal(live.read('V',source,'M1.'+motor),'0.0 V');
+      assert.equal(live.read('V','M1.'+motor,'M1.'+channels[(i+1)%3][2]),'400.0 V');
+    }
+    assert.equal(live.read('V',id+'.A1',id+'.A2'),'230.0 V');
+  }
+});
+
+test('reversing starter disconnects control on STOP, FR1 trip, or either breaker',()=>{
+  for(const held of ['forward','reverse']){
+    const running=reverse.settle(state({held}));
+    for(const command of [{stopHeld:true},{trip:true},{power:false},{control:false}]){
+      const stopped=reverse.settle({...running,...command,held:null});
+      assert.equal(reverse.inspect(stopped).motion,'STOP');
+      assert.equal(stopped.on.forward,false);
+      assert.equal(stopped.on.reverse,false);
+      const restored=reverse.settle({...stopped,stopHeld:false,trip:false,power:true,control:true});
+      assert.equal(reverse.inspect(restored).motion,'STOP');
+    }
+  }
+  const powerOff=reverse.inspect(state({power:false}));
+  const controlOff=reverse.inspect(state({control:false}));
+  assert.equal(powerOff.read('V','FU1.2','X1.N'),'230.0 V');
+  assert.equal(controlOff.read('V','QF1.2T1','QF1.4T2'),'400.0 V');
+});
+
+test('motor PE has continuity to protective earth and stays separate from neutral',()=>{
+  for(const lab of [reverse,star]){
+    const isolated=lab.inspect(state({isolated:true}));
+    assert.equal(isolated.read('R','X1.PE','M1.PE'),'0.0 Ω');
+    assert.equal(isolated.read('C','X1.N','M1.PE'),'OL');
+    assert.equal(isolated.read('C','M1.U1','M1.PE'),'OL');
+  }
+});
+
 test('star, open transition and delta use actual winding voltages',()=>{
   const y=star.settle(state({held:'main'}));
   assert.equal(star.inspect(y).motion,'Y');
@@ -40,6 +89,23 @@ test('star, open transition and delta use actual winding voltages',()=>{
   assert.equal(star.inspect(d).motion,'Δ');
   assert.equal(star.inspect(d).read('V','M1.U1','M1.U2'),'400.0 V');
   assert.equal(star.inspect(star.settle({...d,trip:true})).motion,'STOP');
+});
+
+test('RE22R1QMQ uses A3–A2 at 230 V with the 400 V input A1 unconnected',()=>{
+  const y=star.settle(state({held:'main'}));
+  assert.equal(y.on.timer,true);
+  assert.equal(star.inspect(y).read('V','KT.A3','KT.A2'),'230.0 V');
+  assert.equal(star.inspect(y).read('V','KT.A1','KT.A2'),'FLOAT');
+  assert.equal(star.inspect(y).read('V','KT.15','KT.18'),'0.0 V');
+  // The opposite interlock opens the remaining path to neutral for the idle output.
+  assert.equal(star.inspect(y).read('V','KT.15','KT.28'),'FLOAT');
+  const delta=star.inspect(star.settle({...y,held:null,elapsed:3100}));
+  assert.equal(delta.read('V','KT.15','KT.18'),'FLOAT');
+  assert.equal(delta.read('V','KT.15','KT.28'),'0.0 V');
+  const open=star.settle(state({held:'main',fault:'timerCoil'}));
+  assert.equal(open.on.timer,false);
+  assert.equal(star.inspect(open).read('V','KT.A3','KT.A2'),'230.0 V');
+  assert.equal(star.inspect(open).motion,'STOP');
 });
 
 test('faults give distinct measurable symptoms',()=>{
