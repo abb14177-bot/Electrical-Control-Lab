@@ -105,7 +105,9 @@ summary { cursor: pointer; }
 .motor-cabinet [data-device=FU1] { order: -4; }
 .motor-cabinet [data-device=KF], .motor-cabinet [data-device=KM] { order: -3; }
 .motor-cabinet [data-device=KR], .motor-cabinet [data-device=KY] { order: -2; }
-.motor-cabinet .terminal-strip { order: 1; grid-column: 1 / -1; border: 1px solid #75868a; background: #c4d0d3; }
+.duct-cabinet [data-device=KAF] { order: 1; }
+.duct-cabinet [data-device=KAR] { order: 2; }
+.motor-cabinet .terminal-strip { order: 3; grid-column: 1 / -1; border: 1px solid #75868a; background: #c4d0d3; }
 .motor-cabinet .terminal-strip .pins { gap: 1px; }
 .motor-cabinet .terminal-strip .pin { display: grid; min-width: 0; width: 14%; padding: 1px; background: #344d56; }
 .motor-cabinet .terminal-strip img { height: 30px; background: #d3dddf; border-radius: 2px; }

@@ -221,6 +221,30 @@
       "detailPhoto": "https://download.se.com/files?p_Doc_Ref=LC1D09_FRONT&p_File_Type=rendition_1500_jpg"
     },
     {
+      "id": "KA",
+      "type": "control relay",
+      "model": "CAD32P7",
+      "coil": "230 VAC",
+      "terminals": [
+        "A1",
+        "A2",
+        "13",
+        "14"
+      ],
+      "photo": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/5752/MFG_CAD32P7.jpg",
+      "photoSource": "https://www.digikey.com/en/products/detail/schneider-electric/CAD32P7/22023966",
+      "manufacturerSource": "https://www.se.com/us/en/product/CAD32P7/",
+      "license": "Schneider Electric manufacturer media, externally hosted by DigiKey",
+      "status": "manufacturer product photograph showing the modeled coil and normally open contact",
+      "crop": [0.20, 0.09, 0.63, 0.80],
+      "hotspots": {
+        "A1": [0.726, 0.365],
+        "A2": [0.724, 0.728],
+        "13": [0.408, 0.246],
+        "14": [0.410, 0.819]
+      }
+    },
+    {
       "id": "FR1",
       "type": "thermal overload",
       "terminals": [

@@ -78,8 +78,9 @@ def check(browser,device):
         expect(page.locator('[data-feedback]')).to_contain_text('تم التحقق من الإصلاح')
         page.goto(BASE+'training.html?c=reverse',wait_until='domcontentloaded')
         assert page.locator('#cables [data-wire]').count()==page.locator('#wireList li').count()
-        l3=page.locator('#cables [data-from="X1.L3"][data-to="QF1.5L3"]')
-        assert l3.evaluate("""path => {
+        page.wait_for_function("""() => {
+          const path = document.querySelector('#cables [data-from="X1.L3"][data-to="QF1.5L3"]');
+          if (!path) return false;
           const terminal = document.querySelector('[data-node="X1.L3"]').getBoundingClientRect();
           const svg = path.ownerSVGElement.getBoundingClientRect();
           const center = path.getPointAtLength(0);
@@ -98,6 +99,24 @@ def check(browser,device):
         expect(page.locator('.door-panel #startForward')).to_be_visible()
         expect(page.locator('.door-panel #stop')).to_be_visible()
         expect(page.locator('.mounting-plate '+term('KF.A1'))).to_be_visible()
+        for relay,other,start,direction in [
+            ('KAF','KAR','#startForward','المحرك أمام'),
+            ('KAR','KAF','#startReverse','المحرك عكس'),
+        ]:
+            card=page.locator(f'.mounting-plate [data-device="{relay}"]')
+            mechanism=card.locator('.armature-indicator')
+            expect(mechanism).to_be_visible()
+            expect(mechanism).to_have_attribute('aria-label','القلب مفصول')
+            hit(start)
+            expect(page.locator('#status')).to_have_text(direction)
+            expect(mechanism).to_have_attribute('aria-label','القلب ملتقط')
+            expect(page.locator(f'[data-device="{other}"]')).to_have_attribute('data-on','false')
+            terminal_pair(term(relay+'.A1'),term(relay+'.A2'))
+            expect(page.locator('#reading')).to_have_text('230.0 V')
+            hit('#stop')
+            expect(mechanism).to_have_attribute('aria-label','القلب مفصول')
+            expect(page.locator('#reading')).to_have_text('0.0 V')
+            hit('#clear')
         hit('#cabinetDoor')
         expect(page.locator('.mounting-plate '+term('KF.A1'))).to_be_hidden()
         expect(page.locator('#startForward')).to_be_visible()

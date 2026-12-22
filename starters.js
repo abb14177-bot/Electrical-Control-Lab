@@ -43,6 +43,13 @@ const Starters = (() => {
       wire(id+'.3',contactorId+'.13');
       wire(id+'.4',contactorId+'.14');
     }
+    function relay(id,label,key,input,contactorId) {
+      device(id,label,['A1','A2','13','14'],'KA');
+      coil(id,key,key+'Coil');
+      contact(id+'.13',id+'.14',s=>s.on[key]&&!Faults.active(s,key+'Contact'));
+      wire(input,id+'.13');
+      wire(id+'.14',contactorId+'.A1');
+    }
     device('X1','التغذية',[...phaseNames,'L','N','PE'],'X1');
     device('QF1','قاطع القدرة',[...powerIn,...powerOut,'11','14'],'QF1');
     device('QF2','قاطع الكنترول',['1','2'],'QF2');
@@ -76,7 +83,7 @@ const Starters = (() => {
       start('SBF','START FWD','forward','KF','KR.22');
       start('SBR','START REV','reverse','KR','KF.22');
       wire('FR1.96','KF.21'); wire('FR1.96','KR.21');
-      wire('SBF.4','KF.A1'); wire('SBR.4','KR.A1');
+      wire('SBF.4','KAF.A1'); wire('SBR.4','KAR.A1');
       const swap=[2,1,0];
       for(const [i,pin] of powerIn.entries()){
         wire('QF1.'+powerOut[i],'KF.'+pin,'power',i===1?'phase':undefined);
@@ -84,6 +91,8 @@ const Starters = (() => {
         wire('KF.'+powerOut[i],'FR1.'+pin,'power');
         wire('KR.'+powerOut[i],'FR1.'+powerIn[swap[i]],'power');
       }
+      relay('KAF','ريليه أمام','forwardRelay','KR.22','KF');
+      relay('KAR','ريليه عكس','reverseRelay','KF.22','KR');
     } else {
       contactor('main','رئيسي');
       contactor('star','نجمة');
@@ -169,7 +178,10 @@ const Starters = (() => {
       fuse:'انقطاع الفيوز FU1',stop:'فتح تلامس STOP',phase:'فقدان L2 بعد QF1',
       overloadContact:'فتح تلامس FR1 ‏95–96',hold:'فتح تلامس التثبيت 13–14',
       pole:reversing?'قطب مفتوح في KR':'قطب مفتوح في KD',
-      ...reversing?{reverseCoil:'ملف KR مفتوح',reverseStart:'تلامس START REV مفتوح',interlock:'تلامس KF ‏21–22 مفتوح'}:
+      ...reversing?{
+        reverseCoil:'ملف KR مفتوح',reverseStart:'تلامس START REV مفتوح',interlock:'تلامس KF ‏21–22 مفتوح',
+        forwardRelayCoil:'ملف KAF مفتوح',reverseRelayContact:'تلامس KAR ‏13–14 مفتوح'
+      }:
         {timerCoil:'انقطاع داخلي في تغذية المؤقت',timerStuck:'بقاء المؤقت على نجمة',timerOutput:'خرج المثلث في المؤقت مفتوح',starCoil:'ملف KY مفتوح',deltaCoil:'ملف KD مفتوح',interlock:'تلامس KY ‏21–22 مفتوح'}
     };
     return {devices,wires,faults,settle,inspect};

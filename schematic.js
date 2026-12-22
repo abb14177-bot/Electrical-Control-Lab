@@ -112,9 +112,10 @@ const Schematic = (() => {
 
   function ladder(svg,kind,locate) {
     const reverse=kind==='reverse',star=kind==='star';
-    const {path,label,box,dot,pin}=sheet(svg,810,kind==='dol'?270:star?480:350,'مخطط التحكم بالسلم',locate);
+    const height=kind==='dol'?270:star?480:445;
+    const {path,label,box,dot,pin}=sheet(svg,810,height,'مخطط التحكم بالسلم',locate);
     const left=32,right=774,top=64;
-    const bottom=kind==='dol'?215:star?430:303;
+    const bottom=kind==='dol'?215:star?430:402;
     label(left,32,'L');label(right,32,'N');
     path(`M${left} 42 V${top} M${right} 42 V${bottom}`);
     function contact(x,y,id,pins,nc=false) {
@@ -153,8 +154,8 @@ const Schematic = (() => {
     ]);
     // The safety chain folds back to the left via a labeled conductor continuation.
     label(758,51,'C1','pin-label');dot(760,top);
-    label(left,108,'C1','pin-label');path(`M${left} 116 V${reverse?264:148}`);
-    function start(y,button,id,interlock) {
+    label(left,108,'C1','pin-label');path(`M${left} 116 V${reverse?308:148}`);
+    function start(y,button,id,interlock,relay) {
       const branch=interlock?305:202,end=555;
       if(interlock)series(y,left,branch,[{x:159,id:interlock,pins:['21','22'],nc:true}]);
       else path(`M${left} ${y} H${branch}`);
@@ -162,13 +163,24 @@ const Schematic = (() => {
       path(`M${branch} ${y} v41 M${end} ${y} v41`);
       series(y+41,branch,end,[{x:399,id,pins:['13','14']}]);
       dot(branch,y);dot(end,y);
-      series(y,end,right,[{x:675,id,shape:'coil'}]);
+      series(y,end,right,[{x:675,id:relay||id,shape:'coil'}]);
+      if(relay){
+        // Feed the relay contact from after the same electrical interlock.
+        const contactRow=y+94;
+        path(`M${branch} ${y+41} V${contactRow}`);
+        dot(branch,y+41);
+        series(contactRow,branch,right,[
+          {x:399,id:relay,pins:['13','14']},{x:675,id,shape:'coil'}
+        ]);
+      }
     }
-    start(148,reverse?'SBF':'START',reverse?'KF':star?'KM':'KM1',reverse?'KR':null);
+    start(148,reverse?'SBF':'START',reverse?'KF':star?'KM':'KM1',reverse?'KR':null,reverse?'KAF':null);
     if(reverse){
       dot(left,148);
       dot(right,148);
-      start(250,'SBR','KR','KF');
+      dot(right,242);
+      dot(right,308);
+      start(308,'SBR','KR','KF','KAR');
     }
     if(star){
       dot(580,148);

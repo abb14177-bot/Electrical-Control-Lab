@@ -103,6 +103,8 @@ if(!controlLab){
 const doorDevices=new Set(['SB0','SBF','SBR','SB1']);
 const deviceControls={QF1:['power'],QF2:['control'],SB0:['stop'],SBF:['startForward'],
   SBR:['startReverse'],SB1:['startForward'],FR1:['trip','reset']};
+const movingDevices={KF:'forward',KR:'reverse',KM:'main',KY:'star',KD:'delta',
+  KAF:'forwardRelay',KAR:'reverseRelay'};
 for(const d of lab.devices){
   const card=document.createElement('article');
   card.className='card';
@@ -110,7 +112,7 @@ for(const d of lab.devices){
   const title=document.createElement('h2');
   title.textContent=d.id+' · '+d.label;
   card.append(title);
-  if(['KF','KR','KM','KY','KD'].includes(d.id)){
+  if(Object.hasOwn(movingDevices,d.id)){
     const mechanism=document.createElement('div');
     mechanism.className='armature-indicator';
     mechanism.setAttribute('role','img');
@@ -268,8 +270,7 @@ function update(){
     }
     return;
   }
-  const contactors={KF:'forward',KR:'reverse',KM:'main',KY:'star',KD:'delta',KT:'timer'};
-  for(const [id,key] of Object.entries(contactors)){
+  for(const [id,key] of Object.entries({...movingDevices,KT:'timer'})){
     if(cards.has(id)){
       const card=cards.get(id);
       card.dataset.on=String(Boolean(session.on[key]));
@@ -490,7 +491,7 @@ function drawWires(){
   if(reversing){
     const plate=relative(byId('devices').querySelector('.mounting-plate').getBoundingClientRect());
     const right=plate.right-12, left=plate.left+12;
-    const rows=[['QF1','QF2','FU1'],['KF','KR','FR1'],['X1']]
+    const rows=[['QF1','QF2','FU1'],['KF','KR','FR1'],['KAF','KAR'],['X1']]
       .map(ids=>ids.map(id=>relative(cards.get(id).getBoundingClientRect())));
     const yBefore=Math.min(...rows[0].map(r=>r.top))-12;
     const yAfter=Math.max(...rows.at(-1).map(r=>r.bottom))+13;

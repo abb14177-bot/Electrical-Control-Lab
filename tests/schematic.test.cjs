@@ -49,7 +49,8 @@ test('schematic links resolve to the matching terminals on all training boards',
     select.onchange();
     followLinks();
     const required = {
-      reverse: ['QF1.11', 'QF1.14', 'KF.21', 'KR.21', 'X1.PE', 'M1.PE'],
+      reverse: ['QF1.11', 'QF1.14', 'KF.21', 'KR.21', 'X1.PE', 'M1.PE',
+        'KAF.A1', 'KAF.A2', 'KAF.13', 'KAF.14', 'KAR.A1', 'KAR.A2', 'KAR.13', 'KAR.14'],
       star: ['KT.A3', 'KT.A2', 'KT.18', 'KT.28', 'KD.4T2', 'KY.3L2'],
       sensor: ['PLC.+', 'PLC.−', 'PLC.COM0', 'PLC.I0'],
       level: ['PLC.COM0', 'PLC.COM1', 'PLC.Q0', 'LSL.NO', 'LSH.NO'],

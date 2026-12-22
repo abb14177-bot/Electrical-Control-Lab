@@ -7,6 +7,45 @@ const Starters=runInNewContext(['faults','network','starters'].map(file=>
 const state=(change={})=>({power:true,control:true,isolated:false,fault:'none',on:{},elapsed:0,...change});
 const reverse=Starters.design('reverse'), star=Starters.design('star');
 
+test('reversing starter uses 230 V command relays and latches through contactor feedback',()=>{
+  for(const [held,opposite,relay,lockout,contactor] of [
+    ['forward','reverse','KAF','KR','KF'],
+    ['reverse','forward','KAR','KF','KR']
+  ]){
+    const direction=held+'Relay', oppositeDirection=opposite+'Relay';
+    const pickedUp=reverse.settle(state({held}));
+    assert.equal(pickedUp.on[direction],true);
+    assert.equal(pickedUp.on[oppositeDirection],false);
+    const sealed=reverse.settle({...pickedUp,held:null});
+    const live=reverse.inspect(sealed);
+    assert.equal(sealed.on[direction],true);
+    assert.equal(live.read('V',relay+'.A1',relay+'.A2'),'230.0 V');
+    assert.equal(live.read('V',relay+'.13',relay+'.14'),'0.0 V');
+    assert.equal(live.read('V',contactor+'.A1',contactor+'.A2'),'230.0 V');
+    assert.equal(live.read('V',lockout+'.21',lockout+'.22'),'0.0 V');
+    const blocked=reverse.settle({...sealed,held:opposite});
+    assert.equal(blocked.on[oppositeDirection],false);
+    assert.equal(blocked.on[opposite],false);
+  }
+});
+
+test('an open relay coil and an open relay contact are distinguishable by measurements',()=>{
+  const coil=reverse.settle(state({held:'forward',fault:'forwardRelayCoil'}));
+  const coilReading=reverse.inspect(coil);
+  assert.equal(coil.on.forwardRelay,false);
+  assert.equal(coilReading.motion,'STOP');
+  assert.equal(coilReading.read('V','KAF.A1','KAF.A2'),'230.0 V');
+  assert.equal(reverse.inspect(reverse.settle({...coil,isolated:true})).read('R','KAF.A1','KAF.A2'),'OL');
+  assert.equal(reverse.inspect(state({isolated:true})).read('R','KAF.A1','KAF.A2'),'3200.0 Ω');
+  const contact=reverse.settle(state({held:'reverse',fault:'reverseRelayContact'}));
+  const contactReading=reverse.inspect(contact);
+  assert.equal(contact.on.reverseRelay,true);
+  assert.equal(contactReading.motion,'STOP');
+  assert.equal(contactReading.read('V','KAR.A1','KAR.A2'),'230.0 V');
+  assert.equal(contactReading.read('V','KAR.13','KAR.14'),'230.0 V');
+  assert.equal(contactReading.read('V','KR.A1','KR.A2'),'0.0 V');
+});
+
 test('forward and reverse swap L1/L3, seal in, and interlock',()=>{
   const f=reverse.settle(state({held:'forward'}));
   assert.equal(reverse.inspect(f).motion,'FWD');
@@ -55,6 +94,8 @@ test('reversing starter disconnects control on STOP, FR1 trip, or either breaker
       assert.equal(reverse.inspect(stopped).motion,'STOP');
       assert.equal(stopped.on.forward,false);
       assert.equal(stopped.on.reverse,false);
+      assert.equal(stopped.on.forwardRelay,false);
+      assert.equal(stopped.on.reverseRelay,false);
       const restored=reverse.settle({...stopped,stopHeld:false,trip:false,power:true,control:true});
       assert.equal(reverse.inspect(restored).motion,'STOP');
     }
