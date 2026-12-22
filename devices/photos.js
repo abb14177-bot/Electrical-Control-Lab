@@ -20,13 +20,7 @@ async function mountDevicePhotos(parts, afterLayout) {
     });
   };
 
-  return Promise.allSettled(catalog.devices.map(async device => {
-    const part = parts[device.id];
-    if (!part || !device.photo) return;
-    const [image, face] = await Promise.all([
-      loadPhoto(device.photo, device.frontPhoto ? 'contact-photo' : '', device.detailPhoto),
-      device.frontPhoto ? loadPhoto(device.frontPhoto, 'closed-face') : null
-    ]);
+  function placePhoto(part, device, image, face) {
     const [x,y,w,h] = device.crop;
     const frame = document.createElement('div');
     frame.className = 'photo-frame';
@@ -59,6 +53,18 @@ async function mountDevicePhotos(parts, afterLayout) {
     if (face) frame.append(face);
     part.prepend(frame);
     part.classList.add('photographic','device-'+device.id);
+  }
+
+  return Promise.allSettled(catalog.devices.map(async device => {
+    const target = parts[device.id];
+    if (!target || !device.photo) return;
+    const [image, face] = await Promise.all([
+      loadPhoto(device.photo, device.frontPhoto ? 'contact-photo' : '', device.detailPhoto),
+      device.frontPhoto ? loadPhoto(device.frontPhoto, 'closed-face') : null
+    ]);
+    for (const [index,part] of [target].flat().entries()) {
+      placePhoto(part, device, index ? image.cloneNode() : image, index ? face?.cloneNode() : face);
+    }
     afterLayout();
   }));
 }

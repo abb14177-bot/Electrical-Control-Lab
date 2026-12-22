@@ -361,3 +361,17 @@ output.floating-reading:not([hidden]) { display: block !important; }
   font-size: clamp(7px, 1.4vw, 11px) !important;
 }
 #panel #photo .breaker-aux .t17::before { display: none; }
+
+#photo .control-relay .relay-indicator {
+  z-index: 3;
+  width: 24%;
+  height: 9%;
+  border: 1px solid #d7e0e2;
+  border-radius: 3px;
+  background: #293941;
+  pointer-events: none;
+}
+#photo .control-relay[data-on="true"] .relay-indicator {
+  border-color: #c2f5d4;
+  background: #38be78;
+}

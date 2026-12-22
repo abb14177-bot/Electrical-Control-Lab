@@ -111,20 +111,20 @@ const Schematic = (() => {
   }
 
   function ladder(svg,kind,locate) {
-    const reverse=kind==='reverse',star=kind==='star';
-    const height=kind==='dol'?270:star?480:445;
+    const dol=kind==='dol',reverse=kind==='reverse',star=kind==='star';
+    const height=dol?368:star?480:445;
     const {path,label,box,dot,pin}=sheet(svg,810,height,'مخطط التحكم بالسلم',locate);
     const left=32,right=774,top=64;
-    const bottom=kind==='dol'?215:star?430:402;
+    const bottom=dol?326:star?430:402;
     label(left,32,'L');label(right,32,'N');
     path(`M${left} 42 V${top} M${right} 42 V${bottom}`);
     function contact(x,y,id,pins,nc=false) {
       path(`M${x-17} ${y-10} v20 M${x+17} ${y-10} v20`,'symbol');
       if(nc)path(`M${x-21} ${y+14} l42 -28`,'symbol');
       label(x,y-17,id);
-      const device=id==='QF1 OF'&&kind!=='dol'?'QF1':
-        id==='STOP'&&kind!=='dol'?'SB0':id==='START'&&kind==='star'?'SB1':id.split(' · ')[0];
-      const labels=kind==='dol'&&id==='STOP'?['1','2']:kind==='dol'&&id==='START'?['3','4']:pins;
+      const device=id==='QF1 OF'&&!dol?'QF1':
+        id==='STOP'&&!dol?'SB0':id==='START'&&star?'SB1':id.split(' · ')[0];
+      const labels=dol&&id==='STOP'?['1','2']:dol&&id==='START'?['3','4']:pins;
       pin(x-20,y+23,labels[0],device+'.'+pins[0]);
       pin(x+20,y+23,labels[1],device+'.'+pins[1]);
     }
@@ -149,33 +149,46 @@ const Schematic = (() => {
     }
     series(top,left,760,[
       {x:120,id:'QF2',pins:['1','2']},{x:238,id:'FU1',shape:'fuse'},
-      {x:360,id:'QF1 OF',pins:['11','14']},{x:490,id:'STOP',pins:kind==='dol'?['11','12']:['1','2'],nc:true},
+      {x:360,id:'QF1 OF',pins:['11','14']},{x:490,id:'STOP',pins:dol?['11','12']:['1','2'],nc:true},
       {x:627,id:'FR1',pins:['95','96'],nc:true}
     ]);
     // The safety chain folds back to the left via a labeled conductor continuation.
     label(758,51,'C1','pin-label');dot(760,top);
-    label(left,108,'C1','pin-label');path(`M${left} 116 V${reverse?308:148}`);
-    function start(y,button,id,interlock,relay) {
+    label(left,108,'C1','pin-label');path(`M${left} 116 V${dol?bottom:reverse?308:148}`);
+    function start(y,button,id,interlock,coilId=id) {
       const branch=interlock?305:202,end=555;
       if(interlock)series(y,left,branch,[{x:159,id:interlock,pins:['21','22'],nc:true}]);
       else path(`M${left} ${y} H${branch}`);
-      series(y,branch,end,[{x:399,id:button,pins:kind==='dol'?['13','14']:['3','4']}]);
+      series(y,branch,end,[{x:399,id:button,pins:dol?['13','14']:['3','4']}]);
       path(`M${branch} ${y} v41 M${end} ${y} v41`);
       series(y+41,branch,end,[{x:399,id,pins:['13','14']}]);
       dot(branch,y);dot(end,y);
-      series(y,end,right,[{x:675,id:relay||id,shape:'coil'}]);
-      if(relay){
+      series(y,end,right,[{x:675,id:coilId,shape:'coil'}]);
+      if(interlock){
         // Feed the relay contact from after the same electrical interlock.
         const contactRow=y+94;
         path(`M${branch} ${y+41} V${contactRow}`);
         dot(branch,y+41);
         series(contactRow,branch,right,[
-          {x:399,id:relay,pins:['13','14']},{x:675,id,shape:'coil'}
+          {x:399,id:coilId,pins:['13','14']},{x:675,id,shape:'coil'}
         ]);
       }
     }
-    start(148,reverse?'SBF':'START',reverse?'KF':star?'KM':'KM1',reverse?'KR':null,reverse?'KAF':null);
+    if(dol){
+      start(148,'START','KM1',null,'KA1');
+      for(const [y,relay,load] of [[242,'KA1','KA2'],[bottom,'KA2','KM1']]){
+        series(y,left,right,[
+          {x:399,id:relay,pins:['13','14']},{x:675,id:load,shape:'coil'}
+        ]);
+      }
+      for(const y of [148,242]){
+        dot(left,y);
+        dot(right,y);
+      }
+      return;
+    }
     if(reverse){
+      start(148,'SBF','KF','KR','KAF');
       dot(left,148);
       dot(right,148);
       dot(right,242);
@@ -183,6 +196,7 @@ const Schematic = (() => {
       start(308,'SBR','KR','KF','KAR');
     }
     if(star){
+      start(148,'START','KM');
       dot(580,148);
       path('M580 148 V232');
       label(580,245,'C2','pin-label');

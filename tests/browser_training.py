@@ -3,6 +3,38 @@ import os
 import re
 
 BASE=os.environ.get('ECL_TEST_URL', 'http://127.0.0.1:3000').rstrip('/')+'/'
+
+def check_dol_relays(page,hit):
+    reading=page.locator('#liveReading')
+    clear='.livebar button:text-is("مسح المجسات")'
+    indicators=[]
+    for relay in ['KA1','KA2']:
+        indicator=page.locator(f'[data-relay="{relay}"] .relay-indicator')
+        expect(indicator).to_be_visible()
+        expect(indicator).to_have_attribute('aria-label','الريليه مفصول')
+        indicators.append(indicator)
+    hit('#schematic summary')
+    page.locator('#schematic select').select_option('control')
+    hit('[data-pin="KA1.A1"]')
+    expect(page.locator('[data-node="KA1.A1"]')).to_have_class(re.compile('schematic-target'))
+    hit('#schematic summary')
+    hit('#start')
+    expect(page.locator('#motor')).to_have_text(re.compile('RUN'))
+    for indicator in indicators:
+        expect(indicator).to_have_attribute('aria-label','الريليه ملتقط')
+    for relay in ['KA1','KA2']:
+        hit(f'[data-node="{relay}.A1"]')
+        hit(f'[data-node="{relay}.A2"]')
+        expect(reading).to_have_text('230.0 V')
+        if relay=='KA1':
+            hit(clear)
+    hit('#stopBtn')
+    expect(page.locator('#motor')).to_have_text(re.compile('STOP'))
+    for indicator in indicators:
+        expect(indicator).to_have_attribute('aria-label','الريليه مفصول')
+    expect(reading).to_have_text('0.0 V')
+    hit(clear)
+
 def check(browser,device):
     with browser:
         page=browser.new_page(**device)
@@ -24,7 +56,9 @@ def check(browser,device):
             hit('[data-submit]');expect(page.locator('[data-fix]')).to_be_visible()
             hit('[data-fix]');expect(page.locator('[data-feedback]')).to_contain_text('تم الإصلاح')
         page.goto(BASE,wait_until='domcontentloaded')
+        check_dol_relays(page,hit)
         hit('#schematic summary')
+        page.locator('#schematic select').select_option('power')
         hit('[data-pin="KM1.1L1"]')
         expect(page.locator(term('KM1.1L1'))).to_have_class(re.compile('schematic-target'))
         hit('#wireNumbers')

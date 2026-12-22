@@ -59,3 +59,20 @@ test('schematic links resolve to the matching terminals on all training boards',
     for (const terminal of required[kind]) assert(visited.has(terminal), kind + ': ' + terminal);
   }
 });
+
+test('DOL control schematic links both relay coils and contacts alongside KM1', () => {
+  const container = new Element();
+  const visited = new Set();
+  Schematic.draw(container, 'dol', node => visited.add(node));
+  const [select, viewport] = container.children;
+  select.value = 'control';
+  select.onchange();
+  for (const element of viewport.children[0].children.filter(e => e.attributes['data-pin'])) {
+    element.click();
+  }
+  for (const device of ['KA1', 'KA2', 'KM1']) {
+    for (const terminal of ['A1', 'A2', '13', '14']) {
+      assert(visited.has(device + '.' + terminal), device + '.' + terminal);
+    }
+  }
+});

@@ -26,7 +26,11 @@ const DOL = (() => {
       ...closed('f', 'permit', s.power),
       ...closed('permit', 's', !s.stopHeld && !Faults.active(s,'stop')),
       ...closed('s', 'o', !s.trip && !Faults.active(s,'ol')),
-      ...closed('o', 'a', (s.held && !Faults.active(s,'start')) || (s.km && !Faults.active(s,'aux'))),
+      ...closed('o', 'cmd', (s.held && !Faults.active(s,'start')) || (s.km && !Faults.active(s,'aux'))),
+      ...(!Faults.active(s,'relay1Coil') ? [['cmd','N',coilOhms]] : []),
+      ...closed('o', 'relay2', s.ka1),
+      ['relay2', 'N', coilOhms],
+      ...closed('o', 'a', s.ka2 && !Faults.active(s,'relay2Contact')),
       ...closed('a', 'r', !Faults.active(s,'coil')).map(([a,b]) => [a,b,coilOhms]),
       ...closed('r', 'N', !Faults.active(s,'neutral')),
       ...closed('97', '98', Boolean(s.trip)),
@@ -36,7 +40,7 @@ const DOL = (() => {
 
   const nodes = [...new Set([
     ...Object.keys(feeds), '21','22','97','98',
-    ...build({power:true,control:true,held:true,km:true,trip:true}).flatMap(([a,b])=>[a,b]),
+    ...build({power:true,control:true,held:true,km:true,ka1:true,ka2:true,trip:true}).flatMap(([a,b])=>[a,b]),
     'o','s'
   ])];
 
@@ -44,8 +48,26 @@ const DOL = (() => {
     return Network.create(build(s),nodes,s.isolated?{}:feeds);
   }
 
+  function solve(s) {
+    // A latched KM1 has both upstream relays energized in the previous state.
+    const latched = Boolean(s.km && !s.isolated);
+    let contacts = {km:latched,ka1:latched,ka2:latched};
+    for (let step = 0; step < 6; step++) {
+      const circuit=inspect({...s,...contacts});
+      const coilOn=(a,b,fault)=>!s.isolated&&!Faults.active(s,fault)&&circuit.voltage(a,b)>=190;
+      const next={
+        ka1:coilOn('cmd','N','relay1Coil'),
+        ka2:coilOn('relay2','N'),
+        km:coilOn('a','r','coil')
+      };
+      if(next.km===contacts.km&&next.ka1===contacts.ka1&&next.ka2===contacts.ka2)return {contacts,circuit};
+      contacts=next;
+    }
+    throw new Error('DOL relay states did not settle');
+  }
+
   function snapshot(s) {
-    const circuit=inspect(s);
+    const {contacts,circuit}=solve(s);
     function measure(mode,a,b) {
       if(mode==='T'){
         if(s.isolated)return '○';
@@ -67,14 +89,11 @@ const DOL = (() => {
       const v=circuit.voltage('M'+i,'M'+((i+1)%3));
       return v!==null&&Math.abs(v-400)<1;
     });
-    return {measure,running};
+    return {...contacts,measure,running};
   }
 
-  function energized(s) {
-    if(s.isolated||Faults.active(s,'coil'))return false;
-    const voltage=inspect(s).voltage('a','r');
-    return voltage!==null&&voltage>=190;
-  }
+  const settle=s=>solve(s).contacts;
+  const energized=s=>settle(s).km;
 
-  return {snapshot, energized};
+  return {settle,snapshot,energized};
 })();

@@ -34,6 +34,34 @@ test('START, seal-in, STOP, trip, and independent power breaker', () => {
   }
 });
 
+test('both relays pick up, seal in and release with the DOL control chain', () => {
+  const started=state({held:true});
+  const running=DOL.snapshot(started);
+  assert.deepEqual([running.ka1,running.ka2,running.km,running.running],[true,true,true,true]);
+  for(const input of ['cmd','relay2','a'])assert.equal(running.measure('V',input,'N'),'230.0 V');
+  assert.equal(running.measure('V','o','relay2'),'0.0 V');
+  assert.equal(running.measure('V','o','a'),'0.0 V');
+  assert.equal(DOL.settle({...started,km:running.km,held:false}).km,true);
+  for(const interruption of [{stopHeld:true},{trip:true},{power:false},{control:false},{isolated:true}]){
+    const stopped=DOL.snapshot({...started,held:false,km:running.km,...interruption});
+    assert.deepEqual([stopped.ka1,stopped.ka2,stopped.km,stopped.running],[false,false,false,false]);
+    assert.equal(DOL.snapshot(state({km:stopped.km})).running,false);
+  }
+});
+
+test('an open relay coil and an open relay contact give distinct diagnoses', () => {
+  const openCoil=DOL.snapshot(state({held:true,fault:'relay1Coil'}));
+  assert.deepEqual([openCoil.ka1,openCoil.ka2,openCoil.km],[false,false,false]);
+  assert.equal(openCoil.measure('V','cmd','N'),'230.0 V');
+  assert.equal(openCoil.measure('V','relay2','N'),'0.0 V');
+  assert.equal(read('R','cmd','N',{isolated:true,fault:'relay1Coil'}),'OL');
+  const openContact=DOL.snapshot(state({held:true,fault:'relay2Contact'}));
+  assert.deepEqual([openContact.ka1,openContact.ka2,openContact.km],[true,true,false]);
+  assert.equal(openContact.measure('V','relay2','N'),'230.0 V');
+  assert.equal(openContact.measure('V','o','a'),'230.0 V');
+  assert.equal(openContact.measure('V','a','r'),'0.0 V');
+});
+
 test('hidden control faults and dry contacts', () => {
   for (const fault of ['fuse','stop','start','coil','neutral','ol']) {
     assert.equal(DOL.energized(state({held:true, fault})), false, fault);
@@ -77,7 +105,8 @@ test('ohms, continuity, DC average and tester', () => {
 test('finite connection resistance creates a load-dependent voltage drop',()=>{
   const stateUnderLoad={held:true,activeFaults:['weakContact']};
   assert.equal(read('V','q','f',stateUnderLoad),'76.7 V');
-  assert.equal(read('V','a','r',stateUnderLoad),'153.3 V');
+  assert.equal(read('V','cmd','N',stateUnderLoad),'153.3 V');
+  assert.equal(read('V','a','r',stateUnderLoad),'0.0 V');
   assert.equal(read('V','q','f',{activeFaults:['weakContact']}),'0.0 V');
   assert.equal(DOL.energized(state(stateUnderLoad)),false);
   assert.equal(read('R','q','f',{isolated:true,activeFaults:['weakContact']}),'1600.0 Ω');
