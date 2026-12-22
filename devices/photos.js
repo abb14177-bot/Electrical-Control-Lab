@@ -20,50 +20,69 @@ async function mountDevicePhotos(parts, afterLayout) {
     });
   };
 
-  function placePhoto(part, device, image, face) {
-    const [x,y,w,h] = device.crop;
-    const frame = document.createElement('div');
-    frame.className = 'photo-frame';
+  function placePhoto(part, device, image, face, socketImage) {
     const screws = [...part.querySelectorAll('[data-terminal]')];
-
-    function align(button, point) {
-      button.style.left = (point[0]-x)*100/w+'%';
-      button.style.top = (point[1]-y)*100/h+'%';
-    }
-    function crop(img) {
-      Object.assign(img.style, {
-        left: -x*100/w+'%', top: -y*100/h+'%',
-        width: 100/w+'%', height: 100/h+'%'
-      });
-    }
-    if (device.id !== 'X1') crop(image);
-    if (device.id === 'X1') {
-      for (const _ of device.terminals) frame.append(image.cloneNode());
-    } else {
-      frame.append(image);
-    }
-    for (const button of screws) {
-      const label = button.dataset.terminal;
-      if (device.hotspots[label]) align(button, device.hotspots[label]);
-      if (device.aliases?.[label]) {
-        button.textContent = device.aliases[label];
-        button.setAttribute('aria-label', button.getAttribute('aria-label')+' / '+device.aliases[label]);
+    function mountImage(spec, photo, top=0, height=1, isSocket=false) {
+      const [x,y,w,h] = spec.crop;
+      const frame = document.createElement('div');
+      frame.className = 'photo-frame';
+      if (height!==1) {
+        frame.style.top=top*100+'%';
+        frame.style.bottom=(1-top-height)*100+'%';
       }
+      if (device.id === 'X1') {
+        for (const _ of device.terminals) frame.append(photo.cloneNode());
+      } else {
+        Object.assign(photo.style, {
+          left: -x*100/w+'%', top: -y*100/h+'%',
+          width: 100/w+'%', height: 100/h+'%'
+        });
+        frame.append(photo);
+      }
+      for (const button of screws) {
+        const label = button.dataset.terminal;
+        const point = spec.hotspots?.[label];
+        if (point) {
+          const left=(point[0]-x)/w;
+          const vertical=top+(point[1]-y)*height/h;
+          if (isSocket) {
+            // Keep the accessible targets apart while the leads land on the screws.
+            button.dataset.socketX=left;
+            button.dataset.socketY=vertical;
+          } else {
+            button.style.left=left*100+'%';
+            button.style.top=vertical*100+'%';
+          }
+        }
+        if (spec.aliases?.[label]) {
+          button.textContent = spec.aliases[label];
+          button.setAttribute('aria-label', button.getAttribute('aria-label')+' / '+spec.aliases[label]);
+        }
+      }
+      part.prepend(frame);
+      return frame;
     }
+    const socketStart=.48;
+    const frame=mountImage(device,image,0,socketImage?socketStart:1);
     if (face) frame.append(face);
-    part.prepend(frame);
+    if (socketImage) {
+      mountImage(device.socket,socketImage,socketStart,1-socketStart,true);
+      part.classList.add('labeled-socket');
+    }
     part.classList.add('photographic','device-'+device.id);
   }
 
   return Promise.allSettled(catalog.devices.map(async device => {
     const target = parts[device.id];
     if (!target || !device.photo) return;
-    const [image, face] = await Promise.all([
+    const [image, face, socket] = await Promise.all([
       loadPhoto(device.photo, device.frontPhoto ? 'contact-photo' : '', device.detailPhoto),
-      device.frontPhoto ? loadPhoto(device.frontPhoto, 'closed-face') : null
+      device.frontPhoto ? loadPhoto(device.frontPhoto, 'closed-face') : null,
+      device.socket ? loadPhoto(device.socket.photo,'') : null
     ]);
     for (const [index,part] of [target].flat().entries()) {
-      placePhoto(part, device, index ? image.cloneNode() : image, index ? face?.cloneNode() : face);
+      placePhoto(part, device, index?image.cloneNode():image, index?face?.cloneNode():face,
+        index?socket?.cloneNode():socket);
     }
     afterLayout();
   }));
@@ -76,12 +95,14 @@ function configurePhotoViewer(devices, catalogURL) {
   const image = document.getElementById('detailImage');
   const zoom = document.getElementById('detailZoom');
   const scroller = dialog.querySelector('.detail-scroll');
-  for (const device of devices.filter(item => item.photo)) {
+  const choices=devices.filter(item => item.photo).flatMap(device=>
+    device.socket ? [device,{...device.socket,id:device.socket.model}] : [device]);
+  for (const device of choices) {
     picker.add(new Option(device.id, device.id));
   }
   picker.disabled = false;
   picker.addEventListener('change', () => {
-    const device = devices.find(item => item.id === picker.value);
+    const device = choices.find(item => item.id === picker.value);
     if (!device) return;
     const label = [device.id, device.model].filter(Boolean).join(' · ');
     document.getElementById('deviceDetailTitle').textContent = label;

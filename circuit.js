@@ -11,6 +11,7 @@ const DOL = (() => {
 
   function build(s) {
     const closed = (a, b, enabled = true) => enabled ? [[a, b, 0]] : [];
+    const operation = s.operation ?? 'manual';
     return [
       ...phases.flatMap(i => [
         ...closed('P'+i, 'B'+i, s.power),
@@ -26,11 +27,14 @@ const DOL = (() => {
       ...closed('f', 'permit', s.power),
       ...closed('permit', 's', !s.stopHeld && !Faults.active(s,'stop')),
       ...closed('s', 'o', !s.trip && !Faults.active(s,'ol')),
-      ...closed('o', 'cmd', (s.held && !Faults.active(s,'start')) || (s.km && !Faults.active(s,'aux'))),
+      ...closed('o', 'manualFeed', operation==='manual'),
+      ...closed('o', 'autoFeed', operation==='auto'),
+      ...closed('manualFeed', 'cmd', (s.held && !Faults.active(s,'start')) || (s.km && !Faults.active(s,'aux'))),
       ...(!Faults.active(s,'relay1Coil') ? [['cmd','N',coilOhms]] : []),
-      ...closed('o', 'relay2', s.ka1),
+      ...closed('manualFeed', 'a', s.ka1),
+      ...closed('autoFeed', 'relay2', s.demand),
       ['relay2', 'N', coilOhms],
-      ...closed('o', 'a', s.ka2 && !Faults.active(s,'relay2Contact')),
+      ...closed('autoFeed', 'a', s.ka2 && !Faults.active(s,'relay2Contact')),
       ...closed('a', 'r', !Faults.active(s,'coil')).map(([a,b]) => [a,b,coilOhms]),
       ...closed('r', 'N', !Faults.active(s,'neutral')),
       ...closed('97', '98', Boolean(s.trip)),
@@ -40,7 +44,7 @@ const DOL = (() => {
 
   const nodes = [...new Set([
     ...Object.keys(feeds), '21','22','97','98',
-    ...build({power:true,control:true,held:true,km:true,ka1:true,ka2:true,trip:true}).flatMap(([a,b])=>[a,b]),
+    ...build({power:true,control:true,held:true,km:true,ka1:true,ka2:true,trip:true,demand:true}).flatMap(([a,b])=>[a,b]),
     'o','s'
   ])];
 
@@ -49,9 +53,9 @@ const DOL = (() => {
   }
 
   function solve(s) {
-    // A latched KM1 has both upstream relays energized in the previous state.
-    const latched = Boolean(s.km && !s.isolated);
-    let contacts = {km:latched,ka1:latched,ka2:latched};
+    // The auxiliary contact holds KA1 in manual. Auto picks up from demand.
+    const latched = Boolean((s.operation ?? 'manual')==='manual' && s.km && !s.isolated);
+    let contacts = {km:latched,ka1:latched,ka2:false};
     for (let step = 0; step < 6; step++) {
       const circuit=inspect({...s,...contacts});
       const coilOn=(a,b,fault)=>!s.isolated&&!Faults.active(s,fault)&&circuit.voltage(a,b)>=190;

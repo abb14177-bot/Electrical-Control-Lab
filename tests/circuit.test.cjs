@@ -34,13 +34,13 @@ test('START, seal-in, STOP, trip, and independent power breaker', () => {
   }
 });
 
-test('both relays pick up, seal in and release with the DOL control chain', () => {
-  const started=state({held:true});
+test('manual START energizes KA1, latches through KM1 and drops on common stop conditions', () => {
+  const started=state({operation:'manual',held:true,demand:true});
   const running=DOL.snapshot(started);
-  assert.deepEqual([running.ka1,running.ka2,running.km,running.running],[true,true,true,true]);
-  for(const input of ['cmd','relay2','a'])assert.equal(running.measure('V',input,'N'),'230.0 V');
-  assert.equal(running.measure('V','o','relay2'),'0.0 V');
-  assert.equal(running.measure('V','o','a'),'0.0 V');
+  assert.deepEqual([running.ka1,running.ka2,running.km,running.running],[true,false,true,true]);
+  for(const input of ['manualFeed','cmd','a'])assert.equal(running.measure('V',input,'N'),'230.0 V');
+  assert.equal(running.measure('V','relay2','N'),'0.0 V');
+  assert.equal(running.measure('V','manualFeed','a'),'0.0 V');
   assert.equal(DOL.settle({...started,km:running.km,held:false}).km,true);
   for(const interruption of [{stopHeld:true},{trip:true},{power:false},{control:false},{isolated:true}]){
     const stopped=DOL.snapshot({...started,held:false,km:running.km,...interruption});
@@ -49,17 +49,40 @@ test('both relays pick up, seal in and release with the DOL control chain', () =
   }
 });
 
+test('OFF blocks both branches and auto uses maintained demand without a manual latch', () => {
+  const auto=state({operation:'auto',demand:true});
+  const starting=DOL.snapshot(auto);
+  assert.deepEqual([starting.ka1,starting.ka2,starting.km,starting.running],[false,true,true,true]);
+  for(const input of ['autoFeed','relay2','a'])assert.equal(starting.measure('V',input,'N'),'230.0 V');
+  assert.equal(starting.measure('V','cmd','N'),'0.0 V');
+  assert.equal(starting.measure('V','autoFeed','a'),'0.0 V');
+  const off=DOL.snapshot({...auto,operation:'off',held:true,km:true});
+  assert.deepEqual([off.ka1,off.ka2,off.km,off.running],[false,false,false,false]);
+  const noDemand=DOL.snapshot({...auto,held:true,km:true,demand:false});
+  assert.deepEqual([noDemand.ka1,noDemand.ka2,noDemand.km,noDemand.running],[false,false,false,false]);
+  assert.equal(noDemand.measure('V','autoFeed','relay2'),'230.0 V');
+  for(const interruption of [{stopHeld:true},{trip:true},{power:false},{control:false},{isolated:true}]){
+    const stopped=DOL.snapshot({...auto,km:starting.km,...interruption});
+    assert.deepEqual([stopped.ka1,stopped.ka2,stopped.km,stopped.running],[false,false,false,false]);
+    assert.equal(DOL.snapshot({...auto,km:stopped.km}).running,true);
+  }
+  assert.equal(DOL.snapshot({...auto,fault:'start'}).running,true);
+  assert.equal(DOL.snapshot({...auto,fault:'aux'}).running,true);
+});
+
 test('an open relay coil and an open relay contact give distinct diagnoses', () => {
   const openCoil=DOL.snapshot(state({held:true,fault:'relay1Coil'}));
   assert.deepEqual([openCoil.ka1,openCoil.ka2,openCoil.km],[false,false,false]);
   assert.equal(openCoil.measure('V','cmd','N'),'230.0 V');
   assert.equal(openCoil.measure('V','relay2','N'),'0.0 V');
   assert.equal(read('R','cmd','N',{isolated:true,fault:'relay1Coil'}),'OL');
-  const openContact=DOL.snapshot(state({held:true,fault:'relay2Contact'}));
-  assert.deepEqual([openContact.ka1,openContact.ka2,openContact.km],[true,true,false]);
+  const openContact=DOL.snapshot(state({operation:'auto',demand:true,fault:'relay2Contact'}));
+  assert.deepEqual([openContact.ka1,openContact.ka2,openContact.km],[false,true,false]);
   assert.equal(openContact.measure('V','relay2','N'),'230.0 V');
-  assert.equal(openContact.measure('V','o','a'),'230.0 V');
+  assert.equal(openContact.measure('V','autoFeed','a'),'230.0 V');
   assert.equal(openContact.measure('V','a','r'),'0.0 V');
+  assert.equal(DOL.snapshot(state({held:true,fault:'relay2Contact'})).running,true);
+  assert.equal(DOL.snapshot(state({operation:'auto',demand:true,fault:'relay1Coil'})).running,true);
 });
 
 test('hidden control faults and dry contacts', () => {

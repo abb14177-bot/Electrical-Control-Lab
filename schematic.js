@@ -112,10 +112,10 @@ const Schematic = (() => {
 
   function ladder(svg,kind,locate) {
     const dol=kind==='dol',reverse=kind==='reverse',star=kind==='star';
-    const height=dol?368:star?480:445;
+    const height=dol?565:star?480:445;
     const {path,label,box,dot,pin}=sheet(svg,810,height,'مخطط التحكم بالسلم',locate);
     const left=32,right=774,top=64;
-    const bottom=dol?326:star?430:402;
+    const bottom=dol?458:star?430:402;
     label(left,32,'L');label(right,32,'N');
     path(`M${left} 42 V${top} M${right} 42 V${bottom}`);
     function contact(x,y,id,pins,nc=false) {
@@ -128,19 +128,18 @@ const Schematic = (() => {
       pin(x-20,y+23,labels[0],device+'.'+pins[0]);
       pin(x+20,y+23,labels[1],device+'.'+pins[1]);
     }
-    function coil(x,y,id) {
+    function coil(x,y,id,pins=[id==='KT'?'A3':'A1','A2']) {
       box(x-28,y-12,56,24);
       label(x,y+4,id,'pin-label');
-      const input=id==='KT'?'A3':'A1';
-      pin(x-32,y+25,input,id+'.'+input);
-      pin(x+32,y+25,'A2',id+'.A2');
+      pin(x-32,y+25,pins[0],id+'.'+pins[0]);
+      pin(x+32,y+25,pins[1],id+'.'+pins[1]);
     }
     function series(y,leftX,rightX,items){
       let cursor=leftX;
       for(const {x,id,pins,nc,shape} of items){
         const half=shape==='coil'?28:17;
         path(`M${cursor} ${y} H${x-half}`);
-        if(shape==='coil')coil(x,y,id);
+        if(shape==='coil')coil(x,y,id,pins);
         else if(shape==='fuse'){box(x-17,y-7,34,14);path(`M${x-17} ${y} h34`);label(x,y-17,id);pin(x-20,y+23,'1',id+'.1');pin(x+20,y+23,'2',id+'.2');}
         else contact(x,y,id,pins,nc);
         cursor=x+half;
@@ -154,8 +153,8 @@ const Schematic = (() => {
     ]);
     // The safety chain folds back to the left via a labeled conductor continuation.
     label(758,51,'C1','pin-label');dot(760,top);
-    label(left,108,'C1','pin-label');path(`M${left} 116 V${dol?bottom:reverse?308:148}`);
-    function start(y,button,id,interlock,coilId=id) {
+    label(left,108,'C1','pin-label');path(`M${left} 116 V${dol?196:reverse?308:148}`);
+    function start(y,button,id,interlock,coilId=id,coilPins) {
       const branch=interlock?305:202,end=555;
       if(interlock)series(y,left,branch,[{x:159,id:interlock,pins:['21','22'],nc:true}]);
       else path(`M${left} ${y} H${branch}`);
@@ -163,7 +162,7 @@ const Schematic = (() => {
       path(`M${branch} ${y} v41 M${end} ${y} v41`);
       series(y+41,branch,end,[{x:399,id,pins:['13','14']}]);
       dot(branch,y);dot(end,y);
-      series(y,end,right,[{x:675,id:coilId,shape:'coil'}]);
+      series(y,end,right,[{x:675,id:coilId,pins:coilPins,shape:'coil'}]);
       if(interlock){
         // Feed the relay contact from after the same electrical interlock.
         const contactRow=y+94;
@@ -175,16 +174,30 @@ const Schematic = (() => {
       }
     }
     if(dol){
-      start(148,'START','KM1',null,'KA1');
-      for(const [y,relay,load] of [[242,'KA1','KA2'],[bottom,'KA2','KM1']]){
-        series(y,left,right,[
-          {x:399,id:relay,pins:['13','14']},{x:675,id:load,shape:'coil'}
-        ]);
+      for(const [y,mode,pins,net] of [[135,'HAND',['13','14'],'C2'],[196,'AUTO',['23','24'],'C3']]){
+        series(y,left,245,[{x:136,id:'SA1 · '+mode,pins}]);
+        label(245,y-12,net,'pin-label');
+        dot(245,y);
       }
-      for(const y of [148,242]){
-        dot(left,y);
-        dot(right,y);
-      }
+      dot(left,135);
+      const hand=269,auto=375,autoContact=519,join=554;
+      const relayCoil=['13','14'],relayContact=['9','5'];
+      label(left,hand-12,'C2','pin-label');
+      start(hand,'START','KM1',null,'KA1',relayCoil);
+      label(left,auto-12,'C3','pin-label');
+      series(auto,left,right,[
+        {x:399,id:'B1',pins:['13','14']},{x:675,id:'KA2',pins:relayCoil,shape:'coil'}
+      ]);
+      label(left,bottom-12,'C2','pin-label');
+      label(left,autoContact-12,'C3','pin-label');
+      series(bottom,left,right,[
+        {x:399,id:'KA1',pins:relayContact},{x:675,id:'KM1',shape:'coil'}
+      ]);
+      series(autoContact,left,join,[{x:399,id:'KA2',pins:relayContact}]);
+      path(`M${join} ${autoContact} V${bottom}`);
+      dot(join,bottom);
+      dot(right,hand);
+      dot(right,auto);
       return;
     }
     if(reverse){

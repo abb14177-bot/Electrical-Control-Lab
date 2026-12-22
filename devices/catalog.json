@@ -245,6 +245,39 @@
       }
     },
     {
+      "id": "MY4N",
+      "type": "four-pole plug-in control relay",
+      "model": "MY4N",
+      "coil": "220–240 VAC",
+      "terminals": ["13", "14", "9", "5"],
+      "terminalFunctions": {
+        "13": "coil",
+        "14": "coil",
+        "9": "common",
+        "5": "normally open"
+      },
+      "photo": "https://www.fa.omron.co.jp/product/item/img/thumb/MY4N_AC.jpg",
+      "photoSource": "https://www.fa.omron.co.jp/product/item/MY4N_AC220_240/",
+      "manufacturerSource": "https://www.ia.omron.com/products/family/948/lineup.html",
+      "datasheet": "https://www.ia.omron.com/products/family/948/download/catalog.html",
+      "license": "Omron manufacturer product media, externally hosted",
+      "status": "relay and screw socket shown separately; measurement points are on the socket",
+      "crop": [0.07, 0.045, 0.88, 0.84],
+      "hotspots": {},
+      "socket": {
+        "model": "PYFZ-14-E",
+        "photo": "https://8z1xg04k.tinifycdn.com/images/PYFZ-14-E.jpg?resize.method=fit&resize.width=600&resize.height=600",
+        "photoSource": "https://industrial.omron.eu/en/products/PYFZ-14-E",
+        "crop": [0.06, 0.09, 0.88, 0.82],
+        "hotspots": {
+          "13": [0.307, 0.582],
+          "14": [0.232, 0.548],
+          "9": [0.455, 0.428],
+          "5": [0.775, 0.208]
+        }
+      }
+    },
+    {
       "id": "FR1",
       "type": "thermal overload",
       "terminals": [

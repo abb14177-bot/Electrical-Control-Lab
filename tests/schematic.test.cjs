@@ -60,7 +60,7 @@ test('schematic links resolve to the matching terminals on all training boards',
   }
 });
 
-test('DOL control schematic links both relay coils and contacts alongside KM1', () => {
+test('DOL control schematic links HAND and AUTO selectors, relay sockets, and KM1', () => {
   const container = new Element();
   const visited = new Set();
   Schematic.draw(container, 'dol', node => visited.add(node));
@@ -70,8 +70,16 @@ test('DOL control schematic links both relay coils and contacts alongside KM1', 
   for (const element of viewport.children[0].children.filter(e => e.attributes['data-pin'])) {
     element.click();
   }
-  for (const device of ['KA1', 'KA2', 'KM1']) {
-    for (const terminal of ['A1', 'A2', '13', '14']) {
+  const required = {
+    SA1: ['13', '14', '23', '24'],
+    START: ['13', '14'],
+    B1: ['13', '14'],
+    KA1: ['13', '14', '9', '5'],
+    KA2: ['13', '14', '9', '5'],
+    KM1: ['A1', 'A2', '13', '14']
+  };
+  for (const [device, terminals] of Object.entries(required)) {
+    for (const terminal of terminals) {
       assert(visited.has(device + '.' + terminal), device + '.' + terminal);
     }
   }
